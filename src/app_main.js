@@ -259,7 +259,7 @@ function buildSession(opt){
   due.filter(q=>q.u===opt.unit).slice(0,4).forEach(q=>take(q,"복습"));
   rankPool(BANK.filter(q=>q.u===opt.unit&&!used.has(q.id))).slice(0,10-items.length).forEach(q=>take(q,"단원"));
  }else{
-  const hasRC=N>=15,G=N-2-(hasRC?2:0);
+  const lcN=S.settings.lc?2:0,psgN=N>=15?2:1,G=N-lcN-psgN*2;
   due.slice(0,Math.floor(G*0.35)).forEach(q=>take(q,"복습"));
   rankPool(BANK.filter(q=>q.u===p.focus&&!used.has(q.id))).slice(0,Math.round(G*0.45)).forEach(q=>take(q,"집중"));
   const cand=UNITS.filter(u=>u.ix<=p.frontier+1&&u.id!==p.focus);let guard=0;
@@ -270,8 +270,9 @@ function buildSession(opt){
    if(pool.length)take(pool[0],"혼합");else{const any=rankPool(BANK.filter(q=>!used.has(q.id)));if(!any.length)break;take(any[0],"혼합")}
   }
   const head=items.filter(x=>x.tag==="복습"),body=shuffle(items.filter(x=>x.tag!=="복습"));items.length=0;items.push(...head,...body);
-  rankPool(LCB.filter(q=>!used.has(q.id))).slice(0,2).forEach(q=>take(q,"듣기"));
-  if(hasRC){const px=rankPool(RCB)[0];if(px)RCB.filter(q=>q.px===px.px).slice(0,2).forEach(q=>take(q,"독해"))}
+  if(lcN)rankPool(LCB.filter(q=>!used.has(q.id))).slice(0,lcN).forEach(q=>take(q,"듣기"));
+  const pxs=[];rankPool(RCB).forEach(q=>{if(pxs.length<psgN&&!pxs.includes(q.px))pxs.push(q.px)});
+  pxs.forEach(px=>RCB.filter(q=>q.px===px).slice(0,2).forEach(q=>take(q,"독해")));
  }
  const wds=(opt.guided||opt.drillOnly||opt.unit)?[]:vDue().slice(0,p.words).map(o=>o.id);let wp=S.wpos||0;
  const cd=vCurrentDay();vDayWords(cd).filter(o=>!S.vq[o.id]).forEach(o=>{if(wds.length<p.words&&!wds.includes(o.id))wds.push(o.id)});
@@ -358,7 +359,7 @@ function renderHome(){
   <div class="row" style="justify-content:space-between"><span class="lbl">오늘의 세션</span><span class="note mono">${S.settings.size}문제</span></div>
   <div class="big">${esc(u.n)}</div>
   <div class="row">${chip(st.m)}<span class="note">${esc(p.why)}</span></div>
-  <p class="note" style="margin:0">복습 → 집중 단원 → 섞어 풀기 → 듣기${S.settings.size>=15?" → 독해":""} → 단어 ${p.words}개${p.lessonFirst?" · 노트 먼저":""}${p.slot?" · 자리 판별 단계 포함":""}${p.speed?" · 속도 목표 "+p.speed+"초":""}</p>
+  <p class="note" style="margin:0">복습 → 집중 단원(Part 5) → 섞어 풀기 → ${S.settings.lc?"듣기 → ":""}독해(Part 7) ${S.settings.size>=15?2:1}지문 → 단어 ${p.words}개${p.lessonFirst?" · 노트 먼저":""}${p.slot?" · 자리 판별 단계 포함":""}${p.speed?" · 속도 목표 "+p.speed+"초":""}</p>
   <div class="row"><button class="btn" id="goRun">${cur?"이어하기 ("+(Math.min(cur.i+1,cur.items.length))+"/"+cur.items.length+")":"세션 시작"}</button>${cur?'<button class="btn ghost" id="newRun">새로 시작</button>':""}${td.ss?`<span class="note">오늘 ${td.ss}세션 완료</span>`:""}</div>
  </div>
  <div class="card"><div class="row" style="justify-content:space-between"><h2>프로그램이 바꾼 것</h2><button class="btn small ghost" data-go="stats">분석 보기</button></div>
@@ -604,6 +605,7 @@ function renderSet(){
  <div class="card"><h2>학습 설정</h2>
   <div class="setrow"><span>세션 문제 수</span><div class="seg" id="setSize">${[10,15,20].map(n=>`<button data-v="${n}" aria-pressed="${+S.settings.size===n}">${n}</button>`).join("")}</div></div>
   <div class="setrow"><span>자리 판별 단계</span><div class="seg" id="setSlot">${[["auto","자동"],["on","항상"],["off","끄기"]].map(x=>`<button data-v="${x[0]}" aria-pressed="${S.settings.slot===x[0]}">${x[1]}</button>`).join("")}</div></div>
+  <div class="setrow"><span>세션에 듣기(LC) 포함</span><div class="seg" id="setLc">${[["off","빼기"],["on","넣기"]].map(x=>`<button data-v="${x[0]}" aria-pressed="${(S.settings.lc?"on":"off")===x[0]}">${x[1]}</button>`).join("")}</div></div>
   <div class="setrow"><span>속도 훈련</span><div class="seg" id="setSpeed">${[["auto","자동"],["on","항상"],["off","끄기"]].map(x=>`<button data-v="${x[0]}" aria-pressed="${S.settings.speed===x[0]}">${x[1]}</button>`).join("")}</div></div>
   <p class="note" style="margin:0">자동: 자리 판단 정답률 90% 이상이면 단계를 생략하고, 정답 평균이 22초를 넘으면 속도 목표를 켭니다.</p></div>
  <div class="card"><h2>Claude 개선 기록</h2>${UPD.length?`<ul class="alog">${UPD.map(u=>`<li><span class="mono note">${esc(String(u.d||"").slice(5))}</span> <b>${esc(u.title||"")}</b> ${esc(u.body||"")}</li>`).join("")}</ul>`:`<p class="empty">매일 자동 개선 작업이 기록을 분석해 약점 단원 문제를 추가하면 여기에 남습니다.</p>`}</div>
@@ -628,6 +630,7 @@ $("#v-set").addEventListener("click",async e=>{
  const seg=b.closest(".seg");
  if(seg&&seg.id==="setSize"){S.settings.size=+b.dataset.v;save();renderSet();return}
  if(seg&&seg.id==="setSlot"){S.settings.slot=b.dataset.v;refreshPlan();save();renderSet();return}
+ if(seg&&seg.id==="setLc"){S.settings.lc=b.dataset.v==="on";save();renderSet();return}
  if(seg&&seg.id==="setSpeed"){S.settings.speed=b.dataset.v;refreshPlan();save();renderSet();return}
  if(b.id==="bkCopy"){const t=JSON.stringify(S);try{await navigator.clipboard.writeText(t);$("#bkMsg").textContent="복사됨 ("+Math.round(t.length/1024)+"KB). 메모장 등에 붙여 보관."}catch(x){const ta=$("#bkText");ta.value=t;ta.select();$("#bkMsg").textContent="자동 복사가 막혀 아래 칸에 넣었습니다. 전체 선택 후 복사하세요."}return}
  if(b.id==="bkLoad"){let o;try{o=JSON.parse($("#bkText").value)}catch(x){$("#bkMsg").textContent="백업 형식이 아닙니다 (JSON 오류)";return}
