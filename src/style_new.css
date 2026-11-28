@@ -159,3 +159,31 @@ span.tok{cursor:default;background:none;border-color:transparent}
 .tok.isv{background:var(--good-soft);border-color:var(--good);color:var(--good);font-weight:700}
 .tok.miss{text-decoration:line-through;color:var(--omr)}
 button.tok:hover{border-color:var(--omr)}
+
+/* ---------- 단어별 분석 ---------- */
+.ana{border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:grid;gap:8px;background:var(--card)}
+.ana[open]{gap:8px}
+.ana summary{font-weight:700;cursor:pointer;color:var(--omr)}
+.ana>.lbl{margin-top:4px}
+.ansum{font-size:15px}
+.sx{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
+.sxc{display:grid;gap:3px;border-radius:8px;padding:5px 7px;min-width:0}
+.sxc.rS{background:#e7efff}.sxc.rV{background:#ffe5ec}.sxc.rO{background:#e3f5ea}.sxc.rC{background:#fff1d6}.sxc.rM{background:#efe9ff}
+.sxr{font:700 10.5px var(--mono);color:#3a4256}
+.sxw{display:flex;flex-wrap:wrap;gap:6px}
+.sxt{display:grid;justify-items:center;line-height:1.25}
+.sxt b{font-size:15px;color:#1b2333;font-weight:600}
+.sxt i{font-style:normal;font-size:10.5px;color:#5b6578}
+.sxt.sxb b{color:#cf2f62;text-decoration:underline;text-underline-offset:3px}
+.dsent.small{font-size:15px;line-height:1.9}
+.optt td{font-size:13.5px}
+.optt tr.ok td{background:var(--good-soft)}
+.prules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (max-width:560px){.prules{grid-template-columns:1fr}}
+.prule{border:1.5px solid var(--line);border-radius:8px;padding:10px;display:grid;gap:5px;font-size:13.5px}
+.prule.pn{border-color:#7a9be0}.prule.pa{border-color:#e0a84a}.prule.pd{border-color:#9b86e0}.prule.pv{border-color:#e07a96}
+.phook{color:var(--omr);font-weight:600}
+.prow{display:grid;grid-template-columns:72px minmax(0,1fr);gap:8px}
+.prow span:first-child{color:var(--muted);font-weight:700}
+.vpos{font-size:11.5px;font-weight:700;border-radius:99px;padding:0 8px;border:1px solid var(--line);color:var(--muted)}
+.vpos.pn{color:#3d63b8;border-color:#7a9be0}.vpos.pa{color:#a86a12;border-color:#e0a84a}.vpos.pd{color:#6a52c2;border-color:#9b86e0}.vpos.pv{color:#c2335a;border-color:#e07a96}

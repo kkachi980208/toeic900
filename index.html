@@ -315,6 +315,34 @@ span.tok{cursor:default;background:none;border-color:transparent}
 .tok.isv{background:var(--good-soft);border-color:var(--good);color:var(--good);font-weight:700}
 .tok.miss{text-decoration:line-through;color:var(--omr)}
 button.tok:hover{border-color:var(--omr)}
+
+/* ---------- 단어별 분석 ---------- */
+.ana{border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:grid;gap:8px;background:var(--card)}
+.ana[open]{gap:8px}
+.ana summary{font-weight:700;cursor:pointer;color:var(--omr)}
+.ana>.lbl{margin-top:4px}
+.ansum{font-size:15px}
+.sx{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
+.sxc{display:grid;gap:3px;border-radius:8px;padding:5px 7px;min-width:0}
+.sxc.rS{background:#e7efff}.sxc.rV{background:#ffe5ec}.sxc.rO{background:#e3f5ea}.sxc.rC{background:#fff1d6}.sxc.rM{background:#efe9ff}
+.sxr{font:700 10.5px var(--mono);color:#3a4256}
+.sxw{display:flex;flex-wrap:wrap;gap:6px}
+.sxt{display:grid;justify-items:center;line-height:1.25}
+.sxt b{font-size:15px;color:#1b2333;font-weight:600}
+.sxt i{font-style:normal;font-size:10.5px;color:#5b6578}
+.sxt.sxb b{color:#cf2f62;text-decoration:underline;text-underline-offset:3px}
+.dsent.small{font-size:15px;line-height:1.9}
+.optt td{font-size:13.5px}
+.optt tr.ok td{background:var(--good-soft)}
+.prules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (max-width:560px){.prules{grid-template-columns:1fr}}
+.prule{border:1.5px solid var(--line);border-radius:8px;padding:10px;display:grid;gap:5px;font-size:13.5px}
+.prule.pn{border-color:#7a9be0}.prule.pa{border-color:#e0a84a}.prule.pd{border-color:#9b86e0}.prule.pv{border-color:#e07a96}
+.phook{color:var(--omr);font-weight:600}
+.prow{display:grid;grid-template-columns:72px minmax(0,1fr);gap:8px}
+.prow span:first-child{color:var(--muted);font-weight:700}
+.vpos{font-size:11.5px;font-weight:700;border-radius:99px;padding:0 8px;border:1px solid var(--line);color:var(--muted)}
+.vpos.pn{color:#3d63b8;border-color:#7a9be0}.vpos.pa{color:#a86a12;border-color:#e0a84a}.vpos.pd{color:#6a52c2;border-color:#9b86e0}.vpos.pv{color:#c2335a;border-color:#e07a96}
 </style>
 <header class="top"><div class="inner">
   <div class="brand"><h1>TOEIC <span>900</span> 데일리</h1><small id="todayLbl" class="mono"></small></div>
@@ -1431,39 +1459,40 @@ VOCA.push({d:31,t:"영상 필수 표현",w:[
 /* ===== 주·동·목·보·수 암기 + 단계별 풀이 문제 (자체 제작) ===== */
 const POSN={n:"명사",v:"동사",adj:"형용사",adv:"부사"};
 const SLOT_POS={S:"n",V:"v",O:"n",C:"adj",M:"adv"};
-/* 드릴 문장: "덩어리|역할" */
-const SVDRILL=[
-["The manager|S","approved|V","the budget|O","yesterday|M"],
-["Prices|S","rose|V","sharply|M"],
-["She|S","became|V","the team leader|C"],
-["The report|S","seems|V","accurate|C"],
-["We|S","sent|V","the client|O","a catalog|O"],
-["The staff|S","found|V","the training|O","useful|C"],
-["All employees|S","must wear|V","name tags|O","in the factory|M"],
-["The shipment|S","arrived|V","on time|M"],
-["Mr. Kim|S","will lead|V","the meeting|O","tomorrow|M"],
-["Customers|S","can return|V","items|O","within 30 days|M"],
-["The lobby|S","is|V","spacious|C"],
-["Our team|S","completed|V","the project|O","early|M"],
-["The director|S","kept|V","the meeting|O","short|C"],
-["Sales|S","have increased|V","steadily|M","since March|M"],
-["The hotel|S","offers|V","free breakfast|O"],
-["The results|S","were|V","encouraging|C"],
-["Ms. Park|S","explained|V","the new procedure|O","clearly|M"],
-["Interviews|S","will be held|V","in Room 3|M"],
-["The company|S","hired|V","20 new workers|O","last year|M"],
-["What the client wants|S","is|V","a lower price|C"],
-["We|S","decided|V","to postpone the event|O"],
-["The guests|S","looked|V","satisfied|C"],
-["The engineer|S","who designed the part|M","will attend|V","the conference|O"],
-["Reviewing the data|S","took|V","three hours|O"],
-["The board|S","named|V","Ms. Lee|O","the new CEO|C"],
-["Profits|S","fell|V","by 5 percent|M"],
-["The manual|S","contains|V","detailed instructions|O"],
-["The meeting|S","was|V","productive|C"],
-["The new system|S","makes|V","data entry|O","easier|C"],
-["Most visitors|S","enter|V","the building|O","through the side door|M"]
+/* 드릴 문장: "역할: 단어/품사 ..." 덩어리를 | 로 구분. 품사: n 명사 v 동사 a 형용사 d 부사 p 전치사 t 관사 r 대명사 c 접속사 x 조동사 g 동명사 i to부정사 u 숫자 */
+const SVDRILL_K=[
+"S: The/t manager/n | V: approved/v | O: the/t budget/n | M: yesterday/d",
+"S: Prices/n | V: rose/v | M: sharply/d",
+"S: She/r | V: became/v | C: the/t team/n leader/n",
+"S: The/t report/n | V: seems/v | C: accurate/a",
+"S: We/r | V: sent/v | O: the/t client/n | O: a/t catalog/n",
+"S: The/t staff/n | V: found/v | O: the/t training/n | C: useful/a",
+"S: All/a employees/n | V: must/x wear/v | O: name/n tags/n | M: in/p the/t factory/n",
+"S: The/t shipment/n | V: arrived/v | M: on/p time/n",
+"S: Mr./n Kim/n | V: will/x lead/v | O: the/t meeting/n | M: tomorrow/d",
+"S: Customers/n | V: can/x return/v | O: items/n | M: within/p 30/u days/n",
+"S: The/t lobby/n | V: is/v | C: spacious/a",
+"S: Our/r team/n | V: completed/v | O: the/t project/n | M: early/d",
+"S: The/t director/n | V: kept/v | O: the/t meeting/n | C: short/a",
+"S: Sales/n | V: have/x increased/v | M: steadily/d | M: since/p March/n",
+"S: The/t hotel/n | V: offers/v | O: free/a breakfast/n",
+"S: The/t results/n | V: were/v | C: encouraging/a",
+"S: Ms./n Park/n | V: explained/v | O: the/t new/a procedure/n | M: clearly/d",
+"S: Interviews/n | V: will/x be/x held/v | M: in/p Room/n 3/u",
+"S: The/t company/n | V: hired/v | O: 20/u new/a workers/n | M: last/a year/n",
+"S: What/c the/t client/n wants/v | V: is/v | C: a/t lower/a price/n",
+"S: We/r | V: decided/v | O: to/i postpone/v the/t event/n",
+"S: The/t guests/n | V: looked/v | C: satisfied/a",
+"S: The/t engineer/n | M: who/r designed/v the/t part/n | V: will/x attend/v | O: the/t conference/n",
+"S: Reviewing/g the/t data/n | V: took/v | O: three/u hours/n",
+"S: The/t board/n | V: named/v | O: Ms./n Lee/n | C: the/t new/a CEO/n",
+"S: Profits/n | V: fell/v | M: by/p 5/u percent/n",
+"S: The/t manual/n | V: contains/v | O: detailed/a instructions/n",
+"S: The/t meeting/n | V: was/v | C: productive/a",
+"S: The/t new/a system/n | V: makes/v | O: data/n entry/n | C: easier/a",
+"S: Most/a visitors/n | V: enter/v | O: the/t building/n | M: through/p the/t side/n door/n"
 ];
+const SVDRILL=SVDRILL_K.map(k=>k.split(" | ").map(ch=>{const m=ch.match(/^([SVOCM]):\s*(.*)$/);return m[2].split(" ").map(x=>x.split("/")[0]).join(" ")+"|"+m[1]}));
 /* 단계별 풀이 문제: v = 문장의 동사(빈칸이 동사면 ""), p = 빈칸에 들어갈 품사 */
 const GQ=[
 {id:"g1",u:"u5",r:"S",p:"n",v:"has been delayed",s:"The ____ of the new branch has been delayed until May.",c:["open","opening","opened","opens"],a:1,e:"동사 has been delayed 앞 = 주어(S) 자리 → 명사. The ____ of 구조."},
@@ -1507,6 +1536,51 @@ const GQ=[
 {id:"g39",u:"u2",r:"V",p:"v",v:"",s:"Employees should ____ their passwords every three months.",c:["change","changes","changing","changed"],a:0,e:"조동사 should 뒤 = 동사원형."},
 {id:"g40",u:"u5",r:"S",p:"n",v:"will begin",s:"The ____ of new employees will begin on Monday.",c:["orient","orientation","oriented","orienting"],a:1,e:"동사 will begin 앞 주어 + The ____ of → 명사."}
 ];
+
+/* 단계별 문제의 문장 분해 (역할·품사). ____ 는 정답이 들어갈 자리, 단어/품사/역할(빈칸만) */
+const GK={
+g1:"S: The/t ____/n of/p the/t new/a branch/n | V: has/x been/x delayed/v | M: until/p May/n",
+g2:"S: ____/n for/p the/t marketing/n position/n | V: will/x be/x accepted/v | M: until/p Friday/n",
+g3:"S: Our/r ____/n with/p the/t supplier/n | V: ends/v | M: next/a month/n",
+g4:"S: The/t ____/n of/p the/t survey/n | V: were/x shared/v | M: with/p all/a staff/n",
+g5:"S: Regular/a ____/n | V: helps/v | O: the/t machines/n | C: last/v longer/d",
+g6:"S: The/t committee/n | V: ____/v | O: the/t new/a budget/n | M: at/p yesterday's/n meeting/n",
+g7:"S: Ms./n Choi/n | V: ____/v | O: customer/n complaints/n | M: quickly/d and/c politely/d",
+g8:"M: Please/d | V: ____/v | O: the/t attached/a form/n | M: by/p Thursday/n",
+g9:"S: All/a new/a employees/n | V: ____/v | O: a/t two-day/a training/n session/n",
+g10:"S: The/t company/n | V: ____/v | O: its/r sales/n goal/n | M: for/p the/t third/a year/n in/p a/t row/n",
+g11:"S: We/r | V: appreciate/v | O: your/r ____/n | M: during/p the/t renovation/n",
+g12:"S: The/t manager/n | V: requested/v | O: an/t ____/n of/p the/t project/n costs/n",
+g13:"S: Customers/n | V: can/x receive/v | O: a/t full/a ____/n | M: within/p 14/u days/n",
+g14:"S: The/t new/a policy/n | V: requires/v | O: the/t ____/n of/p all/a visitors/n",
+g15:"S: The/t team/n | V: discussed/v | O: several/a ____/n | M: for/p reducing/g costs/n",
+g16:"S: The/t instructions/n in/p the/t manual/n | V: are/v | C: very/d ____/a",
+g17:"S: The/t staff/n | V: found/v | O: the/t new/a system/n | C: ____/a | M: to/i use/v",
+g18:"S: The/t director/n | V: seemed/v | C: ____/a | M: with/p the/t results/n",
+g19:"M: Please/d | V: keep/v | O: the/t meeting/n room/n | C: ____/a | M: at/p all/a times/n",
+g20:"S: The/t new/a product/n | V: has/x become/v | C: ____/a | M: among/p young/a customers/n",
+g21:"S: The/t technicians/n | V: repaired/v | O: the/t machine/n | M: ____/d",
+g22:"S: Prices/n | V: have/x risen/v | M: ____/d | M: over/p the/t past/a year/n",
+g23:"S: The/t report/n | V: was/x ____/d/M prepared/v | M: by/p the/t finance/n team/n",
+g24:"S: Ms./n Lim/n | V: responded/v | M: ____/d | M: to/p every/a customer/n e-mail/n",
+g25:"S: The/t new/a model/n | V: is/v | C: ____/d/M more/d efficient/a | M: than/c the/t old/a one/r",
+g26:"S: The/t hotel/n | V: offers/v | O: ____/a/M rooms/n | M: at/p reasonable/a prices/n",
+g27:"M: Please/d | V: submit/v | O: a/t ____/a/M copy/n of/p your/r receipt/n",
+g28:"S: The/t company/n | V: has/v | O: an/t ____/a/M reputation/n | M: for/p quality/n",
+g29:"S: We/r | V: need/v | O: ____/a/M staff/n | M: for/p the/t busy/a season/n",
+g30:"S: Our/r ____/a/M customers/n | V: receive/v | O: special/a discounts/n",
+g31:"S: The/t team/n | V: worked/v | M: ____/d | M: to/i meet/v the/t deadline/n",
+g32:"S: Mr./n Han/n | V: is/v | C: ____/a | M: for/p training/g new/a employees/n",
+g33:"S: The/t ____/n | V: was/x postponed/v | M: because/p of/p the/t weather/n",
+g34:"S: The/t new/a software/n | V: makes/v | O: data/n entry/n | C: much/d ____/a",
+g35:"S: She/r | V: is/v | C: a/t highly/d ____/a/M engineer/n",
+g36:"S: The/t manager/n | M: ____/d | V: reviewed/v | O: the/t contract/n | M: before/p signing/g it/r",
+g37:"S: Visitors/n | V: must/x show/v | O: ____/n | M: before/p entering/g the/t building/n",
+g38:"S: The/t results/n of/p the/t test/n | V: were/v | C: ____/a",
+g39:"S: Employees/n | V: should/x ____/v | O: their/r passwords/n | M: every/a three/u months/n",
+g40:"S: The/t ____/n of/p new/a employees/n | V: will/x begin/v | M: on/p Monday/n"
+};
+GQ.forEach(q=>{q.k=GK[q.id]});
 /* ===================== 문제 은행 ===================== */
 const BANK=[],LCB=[],RCB=[],BYID={},BROKEN=[];let EXTRA=0;
 const UID={};UNITS.forEach((u,i)=>{UID[u.id]=u;u.ix=i});
@@ -1812,7 +1886,7 @@ function drillHTML(c){
  const d=c.dr[c.dri],sn=SVDRILL[d.si],pk=c.dra[c.dri],role=sn[d.ci].split("|")[1];
  const chunks=sn.map((ch,ci)=>{const [t,r]=ch.split("|");return pk==null?`<span class="dch${ci===d.ci?" tgt":""}">${esc(t)}</span>`:`<span class="dch done r${r}${ci===d.ci?" tgt":""}">${esc(t)}<i>${r}</i></span>`}).join(" ");
  let h=`<div class="card"><div class="row" style="justify-content:space-between"><span class="lbl">주·동·목·보·수 드릴 · ${c.dri+1}/${c.dr.length}</span>${c.kind==="drill"?"":'<span class="note">문제 전 1분 워밍업</span>'}</div>
- <div class="dsent">${chunks}.</div>`;
+ ${pk==null?`<div class="dsent">${chunks}.</div>`:`<div class="dsent small">${chunks}.</div><div class="lbl">문장 분해 (덩어리 = 자리, 작은 글씨 = 품사)</div>${sentenceHTML(SVDRILL_K[d.si])}`}`;
  if(pk==null)h+=`<p class="note" style="margin:0">밑줄 친 부분은 어떤 자리?</p><div class="slots s5">${["S","V","O","C","M"].map(r=>`<button class="slotb" data-dr="${r}"><b>${r}</b><span>${SLOTN[r]}</span></button>`).join("")}</div>`;
  else{const ok=pk===role;h+=`<div class="explain${ok?"":" bad"}"><b>${ok?"정답":"오답 · 정답 "+role}</b> ${esc(sn[d.ci].split("|")[0])} = ${SLOTN[role]}(${role}) → 품사는 ${POSN[SLOT_POS[role]]} 계열 (명동 명형부)</div>
   <div class="actbar"><div class="in"><button class="btn" id="drNext">${c.dri+1<c.dr.length?"다음 ("+(c.dri+2)+"/"+c.dr.length+")":c.kind==="drill"?"결과 보기":"문제 시작"}</button></div></div>`}
@@ -1941,6 +2015,7 @@ function renderRun(){
  if(pk!=null){
   const ok=pk===q.a;
   h+=`<div class="explain${ok?"":" bad"}" id="rExp"><b>${ok?"정답":"오답 · 정답 ("+L[q.a]+")"}</b> ${esc(q.e)} <span class="note mono">${Math.round((c.ms[i]||0)/1000)}초</span></div>`;
+  if(q.kind==="g")h+=analysisHTML(q);
   if(!ok&&!it.rt){h+=`<div class="errq"><span class="lbl">왜 틀렸나요? (분석에 반영)</span><div class="seg">${[["concept","개념을 몰라서"],["slot","자리 판단 실수"],["vocab","단어 뜻 몰라서"],["time","시간 부족·찍음"]].map(x=>`<button data-err="${x[0]}" aria-pressed="${c.err[i]===x[0]}">${x[1]}</button>`).join("")}</div></div>`}
   if(qu)h+=`<div class="row"><button class="btn small ghost" data-unit="${qu.id}" id="rNote">노트: ${esc(qu.n)}</button></div>`;
   h+=`<div class="actbar"><div class="in"><button class="btn" id="rNext">${c.i+1<c.items.length?"다음 문제 ("+(c.i+2)+"/"+c.items.length+")":c.words.length?"단어로":"결과 보기"}</button></div></div>`;
@@ -2009,7 +2084,7 @@ function resultHTML(){
 let NOTE=null;
 function noteHTML(id,brief){
  const u=UID[id],s=unitStat(id);
- return `<div class="card note-card"><div class="row" style="justify-content:space-between"><span class="lbl">${esc(GROUPS[u.g][0])} · 단원 ${u.ix}</span>${chip(s.m)}</div><h2>${esc(u.n)}</h2>${id==="u0"?mnemoHTML():""}
+ return `<div class="card note-card"><div class="row" style="justify-content:space-between"><span class="lbl">${esc(GROUPS[u.g][0])} · 단원 ${u.ix}</span>${chip(s.m)}</div><h2>${esc(u.n)}</h2>${id==="u0"?mnemoHTML():""}${{u5:"n",u7:"a",u8:"d",u2:"v"}[id]?ruleCardHTML({u5:"n",u7:"a",u8:"d",u2:"v"}[id]):""}
   ${u.sec.map(sc=>`<div class="nsec"><h3>${esc(sc.h)}</h3><div class="lesson">${sc.rows.map(r=>`<div class="lr"><div><b>${esc(r[0])}</b>${r[1]?`<div class="note">${esc(r[1])}</div>`:""}</div><div class="ex">${esc(r[2]||"")}</div></div>`).join("")}</div></div>`).join("")}
   <div class="explain"><b>시험장 규칙</b> ${esc(u.exam)}</div>
   ${u.trap.length?`<div class="nsec"><h3>함정</h3><ul class="trap">${u.trap.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>`:""}
@@ -2021,7 +2096,7 @@ function renderNotes(){
  if(NOTE&&UID[NOTE]){A.innerHTML=`<div class="row"><button class="btn small ghost" id="nBack">← 단원 목록</button></div>`+noteHTML(NOTE,false);return}
  const fixes=UNITS.reduce((a,u)=>a+u.fix.length,0);
  A.innerHTML=`<div class="card"><h2>공부의 메인: 문장 구조 S · V · C · O · M</h2><p class="note" style="margin:0">노트 순서 그대로 단원을 만들었습니다. 원래 노트와 다른 부분 ${fixes}곳은 각 단원의 '노트 수정 사항'에 표시했습니다.</p>
-  ${mnemoHTML()}<div class="row"><button class="btn small" id="nDrill">1분 드릴</button><button class="btn small ghost" id="nGuided">단계별 풀이 10문제</button></div></div>`+
+  ${mnemoHTML()}<div class="row"><button class="btn small" id="nDrill">1분 드릴</button><button class="btn small ghost" id="nGuided">단계별 풀이 10문제</button></div></div>`+posRulesAllHTML()+
  GROUPS.map((g,gi)=>`<div class="card"><div class="row" style="justify-content:space-between"><h2>${esc(g[0])}</h2><span class="note">${esc(g[1])}</span></div><div class="ulist">${UNITS.filter(u=>u.g===gi).map(u=>{const s=unitStat(u.id);return `<button class="urow" data-unit="${u.id}"><span><span class="mono note">${u.ix}</span> ${esc(u.n)}${u.fix.length?' <span class="fixtag">수정 '+u.fix.length+'</span>':""}</span>${chip(s.m)}<span class="note mono">${s.seen}/${s.total}</span></button>`}).join("")}</div></div>`).join("");
 }
 $("#v-notes").addEventListener("click",e=>{if(e.target.id==="nBack"){NOTE=null;renderNotes();window.scrollTo(0,0)}if(e.target.id==="nDrill")startRun({drillOnly:true});if(e.target.id==="nGuided")startRun({guided:true})});
@@ -2158,6 +2233,101 @@ document.addEventListener("keydown",e=>{
  else if(k==="enter"||k===" ")el=A.querySelector("#rNext,#rLessonDone,#rFinish");
  if(el){e.preventDefault();el.click()}
 });
+/* ===================== 단어별 품사·자리 분석 ===================== */
+const TAGKO={n:"명사",v:"동사",a:"형용사",d:"부사",p:"전치사",t:"관사",r:"대명사",c:"접속사",x:"조동사",g:"동명사",i:"to부정사",u:"숫자"};
+const ROLEKO={S:"주어",V:"동사",O:"목적어",C:"보어",M:"수식어"};
+function parseK(k){
+ return k.split(" | ").map(ch=>{const m=ch.match(/^([SVOCM]):\s*(.*)$/);
+  return {role:m[1],words:m[2].split(" ").map(x=>{const [w,t,r]=x.split("/");return {w,t,r}})}});
+}
+/* 문장 분해: 덩어리마다 역할, 단어마다 품사 */
+function sentenceHTML(k,answer){
+ return `<div class="sx">${parseK(k).map(ch=>`<span class="sxc r${ch.role}"><span class="sxr">${ch.role} ${ROLEKO[ch.role]}</span><span class="sxw">${ch.words.map(o=>{const isB=o.w==="____";const w=isB?(answer||"____"):o.w;return `<span class="sxt${isB?" sxb":""}"><b>${esc(w)}</b><i>${TAGKO[o.t]||""}${o.r?" · "+o.r+" "+ROLEKO[o.r]:""}</i></span>`}).join("")}</span></span>`).join("")}</div>`;
+}
+/* 단어 꼬리(접미사)로 품사 판별 */
+const WF={
+ lyAdj:["costly","timely","friendly","likely","orderly","lively","elderly","daily","weekly","monthly","yearly","lovely","early","unlikely","quarterly"],
+ advPlain:["hard","fast","late","well","soon","already","still","very","much","often","always","never","just","now","yet","even","far","almost","quite","also","too","once"],
+ nounAl:["approval","proposal","arrival","renewal","rental","removal","referral","potential","professional","individual","original","material","survival","dismissal","withdrawal","terminal","refusal","disposal"],
+ nounIve:["representative","initiative","objective","alternative","executive","incentive","detective","perspective","relative","native","directive","narrative"],
+ nounAnt:["applicant","assistant","consultant","participant","accountant","attendant","tenant","merchant","resident","student","president","agent","client","respondent","correspondent","supplement","component","opponent","department","document","equipment","segment"],
+ pron:["i","you","he","she","it","we","they","me","him","her","us","them","my","your","his","its","our","their","mine","yours","hers","ours","theirs","myself","yourself","himself","herself","itself","ourselves","themselves","one","another","other","others","the other","each","some","any","those","these","this","that"],
+ rel:["who","whom","whose","which","what"],
+ conj:["although","though","because","while","unless","once","whether","if","and","or","but","nor","so","yet","so that","in case","even though","as soon as","both","either","neither","whereas"],
+ prep:["despite","during","by","within","for","in","on","at","to","with","from","among","regarding","concerning","throughout","upon","without","into","of","about","due to","because of","in spite of","prior to","instead of","according to","except","between","beyond","toward","via","than"],
+ both:["since","until","before","after","as"],
+ lyVerb:["apply","reply","supply","rely","comply","imply","multiply","ally","fly","july","italy","assembly","family","supply"],
+ baseWords:["represent","prevent","present","invent","rent","consent","augment","want","plant","grant","open","happen","listen","even","often","seven","garden","kitchen","token","oxygen","citizen","chicken","eleven","women","children","given","taken","seen","been","pen","ten","men","then","when","item"],
+ aux:["will","would","can","could","should","must","may","might","shall","do","does","did","is","are","was","were","be","been","has","have","had"]
+};
+function wordForm(word,group){
+ const w=String(word).trim(),lw=w.toLowerCase(),grp=(group||[]).map(x=>String(x).toLowerCase());
+ const R=(pos,why,trap)=>({pos,why,trap:trap||""});
+ if(WF.rel.includes(lw))return R("관계사·의문사","뒤 문장에 주어/목적어가 빠져 있으면 who·which·what, 명사가 오면 whose");
+ if(lw==="that")return R("접속사·관계대명사","뒤가 완전하면 명사절 that, 앞 명사를 꾸미면 관계대명사 that");
+ if(WF.both.includes(lw))return R("전치사·접속사","뒤에 명사만 → 전치사, 주어+동사 → 접속사");
+ if(WF.conj.includes(lw))return R("접속사","뒤에 주어+동사(절)가 온다");
+ if(WF.prep.includes(lw))return R("전치사","뒤에 명사·대명사·동명사가 온다");
+ if(WF.pron.includes(lw))return R("대명사·한정사","격: 주어 자리 주격 · 명사 앞 소유격 · 동사·전치사 뒤 목적격 · 주어 자신 재귀");
+ if(WF.aux.includes(lw))return R("조동사·be·have","뒤에 동사가 온다 (will+원형, be+-ing/p.p., have+p.p.)");
+ if(/^to /.test(lw))return R("to부정사","to + 동사원형: 동사 자리 X (want·plan·decide 뒤 목적어, '~하기 위해')");
+ if(/^(more|most) /.test(lw))return R("비교급·최상급","more + 원급 = 비교급(than), most + 원급 = 최상급(the)");
+ if(lw.includes(" "))return R("어구","짝 표현으로 외우기");
+ if(WF.lyAdj.includes(lw))return R("형용사","-ly로 끝나지만 형용사 (명사 + ly → 형용사)","함정: 부사처럼 보이는 -ly 형용사");
+ if(WF.advPlain.includes(lw))return R("부사","-ly 없이 쓰는 부사",lw==="hard"?"hard 열심히 ↔ hardly 거의 ~않다":lw==="late"?"late 늦게 ↔ lately 최근에":"");
+ if(WF.lyVerb.includes(lw))return R("동사","-ly처럼 보이지만 동사 (apply, reply, supply, rely, comply)","함정: -ly인데 부사가 아님");
+ if(["manage","engage","encourage","discourage","damage","average","leverage","envisage","salvage"].includes(lw))return R("동사","-age로 끝나지만 동사 (manage, encourage)","함정: -age 명사(storage, shortage)와 구분");
+ if(WF.baseWords.includes(lw))return R("기본형","꼬리 없는 뿌리 단어 (동사원형·명사·형용사) → 자리로 판단");
+ if(/ly$/.test(lw))return R("부사","형용사 + ly → 부사 (명사 빼고 다 꾸밈)");
+ if(WF.nounAl.includes(lw))return R("명사","-al로 끝나는 명사 (approve → approval)","함정: -al인데 형용사가 아니라 명사");
+ if(WF.nounIve.includes(lw))return R("명사","-ive로 끝나는 명사 (사람·계획)","함정: -ive인데 형용사가 아니라 명사");
+ if(WF.nounAnt.includes(lw)||WF.nounAnt.includes(lw.replace(/s$/,"")))return R("명사","-ant·-ent·-ment로 끝나는 명사 (사람·물건)");
+ const base=lw.replace(/s$/,"");
+ let m;
+ if(lw.length>=5&&/(dth|gth|wth|pth)$/.test(lw))return R("명사","-th 꼬리 → 명사 (wide → width, grow → growth)");
+ if((m=lw.match(/(tion|sion|ment|ance|ence|ness|ity|ship|ism|ure|age|ery|cy)s?$/)))return R("명사","-"+m[1]+" 꼬리 → 명사"+(/s$/.test(lw)&&!/(ness|ss)$/.test(lw)?" (복수형 -s)":""));
+ if((m=lw.match(/(ee|ist|er|or|ian)s?$/))){
+  const stem=base.replace(/ier$/,"y").replace(/er$/,"");
+  const CMP=["easy","large","high","low","fast","hard","late","early","cheap","small","great","long","short","quick","close","wide","strong","busy","safe","simple","near","new","old","big","clear","few","soft","deep","heavy","light","bright","wise","rich","young","slow","warm","cool","calm","tight","loose","fine","nice","thin","thick","sharp","steep","broad","firm","fair","full","low","tall","weak","dark","happy","costly","healthy","lucky","friendly","likely"];
+  const cb=/ier$/.test(base)?base.replace(/ier$/,"y"):base.replace(/er$/,"");
+  if(m[1]==="er"&&(CMP.includes(cb)||CMP.includes(cb+"e")||CMP.includes(cb.replace(/(.)\1$/,"$1"))))return R("형용사 비교급","원급 + er = 비교급 (than과 짝)");
+  return R("명사","-"+m[1]+" 꼬리 → 사람·행위자 명사");
+ }
+ if((m=lw.match(/(able|ible|ful|ous|less|ive|al|ic|ical|ary|ory|ish|ent|ant)$/)))return R("형용사","-"+m[1]+" 꼬리 → 형용사");
+ if(/ing$/.test(lw))return R("-ing형","동명사(명사 역할) · 현재분사(형용사: '~하는') · be + -ing(진행) 중 하나. 자리로 결정");
+ if(/ed$/.test(lw)||["risen","given","taken","known","shown","written","done","seen","held","sent","made","built","fallen","chosen","begun","grown"].includes(lw))return R("-ed형 (과거·과거분사)","과거 동사 · have + p.p.(완료) · be + p.p.(수동) · 형용사('~된')");
+ if((m=lw.match(/(ize|ise|ify|ate|(?:wid|strength|short|length|threat|loos|tight|broad|fright|sharp|soft|less|flatt|deep|bright|dark|weak|light|hard|sweet|thick|fast)en)s?$/)))return R("동사","-"+(m[1].endsWith("en")?"en":m[1])+" 꼬리 → 동사"+(/s$/.test(lw)?" (3인칭 단수 -s)":""));
+ if(/[^s]s$/.test(lw)&&grp.some(g=>g===base))return R("-s형","복수 명사 또는 3인칭 단수 동사 (주어가 단수면 동사)");
+ if(/(e)?st$/.test(lw)&&grp.some(g=>lw.startsWith(g.replace(/e$/,"").slice(0,4))&&g.length<lw.length))return R("형용사 최상급","원급 + est = 최상급 (the와 짝)");
+ return R("기본형","동사원형 또는 명사·형용사 기본형 — 꼬리가 없는 '뿌리' 단어");
+}
+const POS_RULE={
+ n:{t:"명사 = 이름표",hook:"션·먼트·언스·니스·티·쉽 → 이름표가 붙은 말",
+  rows:[["자리","주어(S) · 목적어(O) · 보어(C) · 전치사 뒤 · a/the/소유격/형용사 뒤"],["꼬리표","-tion -sion -ment -ance -ence -ness -ity -ship / 사람: -er -or -ee -ant -ist"],["함정","-al 명사(approval, proposal, arrival) · -ive 명사(representative, initiative, objective)"],["수","셀 수 있으면 a 또는 -s / 못 세면(information, equipment, advice) 둘 다 불가"]]},
+ a:{t:"형용사 = 명사 전용 화장품",hook:"에이블·풀·어스·리스·이브·얼 → 명사 얼굴에 바르는 화장품",
+  rows:[["자리","명사 앞(a ___ 명사) · be/seem/become 뒤 보어(C) · make/keep/find + O 뒤 보어(C)"],["꼬리표","-able -ible -ful -ous -less -ive -al -ic -y -ent -ant -ary"],["함정","-ly 형용사(costly, timely, friendly, likely) · 5형식 보어 자리에 부사 X"],["분사","하면 -ing, 당하면 -ed / 사물 -ing(interesting), 사람 -ed(interested)"]]},
+ d:{t:"부사 = 명사만 빼고 다 꾸미는 만능 꾸미개",hook:"빈칸을 지워도 문장이 멀쩡하면 부사",
+  rows:[["자리","완전한 문장 끝 · 동사 앞뒤 · be와 p.p. 사이 · have와 p.p. 사이 · 형용사·비교급 앞"],["꼬리표","형용사 + ly (careful → carefully)"],["함정","hard 열심히 / hardly 거의 ~않다 · high/highly · close/closely · late/lately · near/nearly"],["강조","비교급 앞은 much·even·far (very X)"]]},
+ v:{t:"동사 = 심장 (한 문장에 하나)",hook:"주어 다음 심장이 없으면 빈칸이 심장",
+  rows:[["자리","주어 뒤 · 조동사(will/can/should) 뒤 원형 · Please 뒤 원형"],["꼬리표","-ize -ify -ate -en (organize, simplify, activate, widen)"],["못 오는 것","to V · V-ing 혼자 · 명사 · 형용사"],["형태 고르는 순서","수 일치 → 능동/수동(뒤에 목적어?) → 시제(시간 단서)"]]}
+};
+const POS_KEY={n:"n",v:"v",adj:"a",adv:"d","명사":"n","동사":"v","형용사":"a","부사":"d","형용사 비교급":"a","형용사 최상급":"a"};
+function ruleCardHTML(k){const r=POS_RULE[k];if(!r)return "";return `<div class="prule p${k}"><div class="row" style="justify-content:space-between"><b>${esc(r.t)}</b></div><div class="phook">기억: ${esc(r.hook)}</div>${r.rows.map(x=>`<div class="prow"><span>${esc(x[0])}</span><span>${esc(x[1])}</span></div>`).join("")}</div>`}
+function optionsHTML(q){
+ return `<div class="tbl"><table class="optt"><thead><tr><th>보기</th><th>품사</th><th>근거</th></tr></thead><tbody>${q.c.map((x,j)=>{const f=wordForm(x,q.c);return `<tr class="${j===q.a?"ok":""}"><td><b>${L[j]}</b> ${esc(x)}</td><td>${esc(f.pos)}</td><td>${esc(f.why)}${f.trap?`<div class="note">${esc(f.trap)}</div>`:""}</td></tr>`}).join("")}</tbody></table></div>`;
+}
+function analysisHTML(q){
+ const ans=q.c[q.a],f=wordForm(ans,q.c);
+ const pk=q.p?POS_KEY[q.p]:POS_KEY[f.pos];
+ const role=q.r&&ROLEKO[q.r]?`${q.r} ${ROLEKO[q.r]}`:q.r==="J"?"연결어":"";
+ let h=`<details class="ana" open><summary>단어별 분석</summary>`;
+ h+=`<div class="ansum"><span class="lv lv3">${esc(ans)}</span> = ${esc(q.p?POSN[q.p]:f.pos)}${role?` · 빈칸 자리 <b>${esc(role)}</b>`:""}${q.r==="M"&&q.p==="adj"?" (명사를 꾸미는 수식어 → 형용사)":""}</div>`;
+ if(q.k)h+=`<div class="lbl">문장 분해 (덩어리 = 자리, 아래 작은 글씨 = 품사)</div>${sentenceHTML(q.k,ans)}`;
+ h+=`<div class="lbl">보기 분석 (꼬리로 품사 알아보기)</div>${optionsHTML(q)}`;
+ if(pk)h+=`<div class="lbl">정답 품사 규칙</div>${ruleCardHTML(pk)}`;
+ return h+`</details>`;
+}
+function posRulesAllHTML(){return `<div class="card"><h2>품사 꼬리표 사전</h2><p class="note" style="margin:0">단어 끝(꼬리)만 보고 품사를 알아내는 규칙. 문제를 풀면 보기마다 이 규칙으로 품사가 표시됩니다.</p><div class="prules">${["n","a","d","v"].map(ruleCardHTML).join("")}</div></div>`}
 /* ===================== 단어장 (기출 보카식 30일 + 내 단어장) ===================== */
 const VW=[],VBYID={},VBROKEN=[];
 function vAdd(x,day,id,src){
@@ -2173,6 +2343,14 @@ function vMyRebuild(){
 }
 const VTYPE={m:"뜻 고르기",r:"단어 고르기",b:"Part 5 어휘 빈칸",s:"Part 7 동의어"};
 function vStat(id){return S.vq[id]}
+const VPOS={n:"명사",v:"동사",adj:"형용사",adv:"부사",phr:"어구"};
+function vPosKey(o){return {n:"n",v:"v",adj:"a",adv:"d"}[o.pos]||"x"}
+function vPosKo(o){return VPOS[o.pos]||o.pos||"단어"}
+function vPosHint(o){if(!o.w||/[ -]/.test(o.w)||!VPOS[o.pos])return "";const f=wordForm(o.w,[]);const k=POS_KEY[f.pos];
+ if(k&&k===vPosKey(o))return f.why+(f.trap?" · "+f.trap:"");
+ if(f.pos==="기본형")return "꼬리가 없는 뿌리 단어 → 자리로 품사 판단";
+ if(k&&k!==vPosKey(o))return "모양은 "+f.pos+"처럼 보이지만 여기서는 "+vPosKo(o)+" (자리로 판단)";
+ return "";}
 function vMastered(id){const v=S.vq[id];return !!v&&v.box>=3}
 function vDayWords(day){return VW.filter(x=>x.day===day)}
 function vRecord(o,ok,k){
@@ -2264,8 +2442,9 @@ function renderVDay(A){
  if(d===0)h+=`<div class="card"><h2>단어 추가</h2><p class="note" style="margin:0">교재(예: 기출 보카)에서 외울 단어를 직접 넣으면 같은 방식으로 카드·테스트에 나옵니다.</p>
   <div class="vform"><input id="mwW" placeholder="단어 (예: comply)" autocomplete="off"><input id="mwK" placeholder="뜻 (예: 준수하다)" autocomplete="off"><input id="mwE" placeholder="예문 (선택)" autocomplete="off"><input id="mwS" placeholder="유의어 (선택)" autocomplete="off"></div>
   <div class="row"><button class="btn small" id="mwAdd">추가</button><span class="note" id="mwMsg"></span></div></div>`;
- h+=`<div class="card vlist">${ws.length?ws.map(o=>{const v=S.vq[o.id];return `<div class="vrow"><div class="vw"><button class="spk" data-say="${esc(o.w)}" aria-label="발음 듣기">▶</button><b>${esc(o.w)}</b><span class="note">${esc(o.pos)}</span>${v?`<span class="vdot b${Math.min(v.box,5)}" title="복습 단계 ${v.box}"></span>`:""}${d===0?`<button class="btn small ghost" data-mwdel="${o.id}">삭제</button>`:""}</div>
+ h+=`<div class="card vlist">${ws.length?ws.map(o=>{const v=S.vq[o.id];return `<div class="vrow"><div class="vw"><button class="spk" data-say="${esc(o.w)}" aria-label="발음 듣기">▶</button><b>${esc(o.w)}</b><span class="vpos p${vPosKey(o)}">${esc(vPosKo(o))}</span>${v?`<span class="vdot b${Math.min(v.box,5)}" title="복습 단계 ${v.box}"></span>`:""}${d===0?`<button class="btn small ghost" data-mwdel="${o.id}">삭제</button>`:""}</div>
   <div class="vko${VV.hide?" hid":""}" data-reveal>${esc(o.ko)}</div>
+  ${vPosHint(o)?`<div class="vpt"><span class="fixtag">품사 단서</span> ${esc(vPosHint(o))}</div>`:""}
   ${o.pt?`<div class="vpt"><span class="fixtag ok">출제포인트</span> ${esc(o.pt)}</div>`:""}
   ${o.ex?`<div class="vex">${esc(o.ex)}${o.exk?`<span class="note${VV.hide?" hid":""}" data-reveal> ${esc(o.exk)}</span>`:""}</div>`:""}
   ${o.syn?`<div class="note">유의어: ${esc(o.syn)}</div>`:""}</div>`}).join(""):`<p class="empty">아직 단어가 없습니다.</p>`}</div>`;
@@ -2275,7 +2454,7 @@ function renderVCard(A){
  const c=VV.card,o=VBYID[c.ids[c.i]];
  if(!o){A.innerHTML=`<div class="card"><h2>카드 완료</h2><p style="margin:0">알아요 ${c.k} / ${c.ids.length}</p><div class="row"><button class="btn" id="vTest">이어서 테스트</button><button class="btn ghost" id="vExit">단어 목록</button></div></div>`;return}
  A.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><span class="lbl">암기 카드 · ${c.i+1}/${c.ids.length}</span><button class="btn small ghost" id="vExit">그만하기</button></div>
- <button class="flash vflash" id="vFlip"><div><div class="en">${esc(o.w)}</div><div class="note">${esc(o.pos)}</div>${c.flip?`<div class="ko">${esc(o.ko)}</div>${o.pt?`<div class="vpt">${esc(o.pt)}</div>`:""}${o.ex?`<div class="vex">${esc(o.ex)}<br><span class="note">${esc(o.exk)}</span></div>`:""}${o.syn?`<div class="note">유의어: ${esc(o.syn)}</div>`:""}`:`<div class="note">탭해서 뜻 보기</div>`}</div></button>
+ <button class="flash vflash" id="vFlip"><div><div class="en">${esc(o.w)}</div><div class="note">${esc(vPosKo(o))}</div>${c.flip?`<div class="ko">${esc(o.ko)}</div>${vPosHint(o)?`<div class="vpt">품사 단서: ${esc(vPosHint(o))}</div>`:""}${o.pt?`<div class="vpt">${esc(o.pt)}</div>`:""}${o.ex?`<div class="vex">${esc(o.ex)}<br><span class="note">${esc(o.exk)}</span></div>`:""}${o.syn?`<div class="note">유의어: ${esc(o.syn)}</div>`:""}`:`<div class="note">탭해서 뜻 보기</div>`}</div></button>
  <div class="row"><button class="btn small ghost spk2" data-say="${esc(o.w)}">▶ 발음</button></div>
  <div class="actbar"><div class="in"><button class="btn ghost" id="vUnk">몰라요</button><button class="btn" id="vKnow">알아요</button></div></div></div>`;
 }
@@ -2297,7 +2476,7 @@ function renderVTest(A){
  <div class="sbar">${t.qs.map((x,i)=>`<i class="${i<t.i?(t.ans[i]===x.a?"d":"x"):i===t.i?"c":""}"></i>`).join("")}</div>
  ${stem}
  <div class="choices">${q.c.map((x,j)=>{let cl="";if(pk!=null){if(j===q.a)cl=" right";else if(j===pk)cl=" wrong"}return `<button class="choice${cl}" data-vpick="${j}" ${pk!=null?"disabled":""}><span class="bub" aria-pressed="${pk===j}">${L[j]}</span><span>${esc(x)}</span></button>`}).join("")}</div>
- ${pk!=null?`<div class="explain${pk===q.a?"":" bad"}" id="vExp"><b>${pk===q.a?"정답":"오답 · 정답 ("+L[q.a]+")"}</b> <b>${esc(q.o.w)}</b> ${esc(q.o.pos)} ${esc(q.o.ko)}${q.o.pt?" — "+esc(q.o.pt):""}${q.k!=="b"&&q.o.ex?`<div class="vex">${esc(q.o.ex)} <span class="note">${esc(q.o.exk)}</span></div>`:""}${q.k==="b"&&q.o.exk?`<div class="note">${esc(q.o.exk)}</div>`:""}</div>
+ ${pk!=null?`<div class="explain${pk===q.a?"":" bad"}" id="vExp"><b>${pk===q.a?"정답":"오답 · 정답 ("+L[q.a]+")"}</b> <b>${esc(q.o.w)}</b> ${esc(vPosKo(q.o))} ${esc(q.o.ko)}${q.o.pt?" — "+esc(q.o.pt):""}${q.k!=="b"&&q.o.ex?`<div class="vex">${esc(q.o.ex)} <span class="note">${esc(q.o.exk)}</span></div>`:""}${q.k==="b"&&q.o.exk?`<div class="note">${esc(q.o.exk)}</div>`:""}</div>
   <div class="actbar"><div class="in"><button class="btn" id="vNext">${t.i+1<t.qs.length?"다음 ("+(t.i+2)+"/"+t.qs.length+")":"결과 보기"}</button></div></div>`:""}</div>`;
  if(pk!=null&&window.innerWidth<=640&&VV.scroll){VV.scroll=false;const e=$("#vExp");if(e)e.scrollIntoView({block:"center"})}
 }

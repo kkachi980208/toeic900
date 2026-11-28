@@ -13,6 +13,14 @@ function vMyRebuild(){
 }
 const VTYPE={m:"뜻 고르기",r:"단어 고르기",b:"Part 5 어휘 빈칸",s:"Part 7 동의어"};
 function vStat(id){return S.vq[id]}
+const VPOS={n:"명사",v:"동사",adj:"형용사",adv:"부사",phr:"어구"};
+function vPosKey(o){return {n:"n",v:"v",adj:"a",adv:"d"}[o.pos]||"x"}
+function vPosKo(o){return VPOS[o.pos]||o.pos||"단어"}
+function vPosHint(o){if(!o.w||/[ -]/.test(o.w)||!VPOS[o.pos])return "";const f=wordForm(o.w,[]);const k=POS_KEY[f.pos];
+ if(k&&k===vPosKey(o))return f.why+(f.trap?" · "+f.trap:"");
+ if(f.pos==="기본형")return "꼬리가 없는 뿌리 단어 → 자리로 품사 판단";
+ if(k&&k!==vPosKey(o))return "모양은 "+f.pos+"처럼 보이지만 여기서는 "+vPosKo(o)+" (자리로 판단)";
+ return "";}
 function vMastered(id){const v=S.vq[id];return !!v&&v.box>=3}
 function vDayWords(day){return VW.filter(x=>x.day===day)}
 function vRecord(o,ok,k){
@@ -104,8 +112,9 @@ function renderVDay(A){
  if(d===0)h+=`<div class="card"><h2>단어 추가</h2><p class="note" style="margin:0">교재(예: 기출 보카)에서 외울 단어를 직접 넣으면 같은 방식으로 카드·테스트에 나옵니다.</p>
   <div class="vform"><input id="mwW" placeholder="단어 (예: comply)" autocomplete="off"><input id="mwK" placeholder="뜻 (예: 준수하다)" autocomplete="off"><input id="mwE" placeholder="예문 (선택)" autocomplete="off"><input id="mwS" placeholder="유의어 (선택)" autocomplete="off"></div>
   <div class="row"><button class="btn small" id="mwAdd">추가</button><span class="note" id="mwMsg"></span></div></div>`;
- h+=`<div class="card vlist">${ws.length?ws.map(o=>{const v=S.vq[o.id];return `<div class="vrow"><div class="vw"><button class="spk" data-say="${esc(o.w)}" aria-label="발음 듣기">▶</button><b>${esc(o.w)}</b><span class="note">${esc(o.pos)}</span>${v?`<span class="vdot b${Math.min(v.box,5)}" title="복습 단계 ${v.box}"></span>`:""}${d===0?`<button class="btn small ghost" data-mwdel="${o.id}">삭제</button>`:""}</div>
+ h+=`<div class="card vlist">${ws.length?ws.map(o=>{const v=S.vq[o.id];return `<div class="vrow"><div class="vw"><button class="spk" data-say="${esc(o.w)}" aria-label="발음 듣기">▶</button><b>${esc(o.w)}</b><span class="vpos p${vPosKey(o)}">${esc(vPosKo(o))}</span>${v?`<span class="vdot b${Math.min(v.box,5)}" title="복습 단계 ${v.box}"></span>`:""}${d===0?`<button class="btn small ghost" data-mwdel="${o.id}">삭제</button>`:""}</div>
   <div class="vko${VV.hide?" hid":""}" data-reveal>${esc(o.ko)}</div>
+  ${vPosHint(o)?`<div class="vpt"><span class="fixtag">품사 단서</span> ${esc(vPosHint(o))}</div>`:""}
   ${o.pt?`<div class="vpt"><span class="fixtag ok">출제포인트</span> ${esc(o.pt)}</div>`:""}
   ${o.ex?`<div class="vex">${esc(o.ex)}${o.exk?`<span class="note${VV.hide?" hid":""}" data-reveal> ${esc(o.exk)}</span>`:""}</div>`:""}
   ${o.syn?`<div class="note">유의어: ${esc(o.syn)}</div>`:""}</div>`}).join(""):`<p class="empty">아직 단어가 없습니다.</p>`}</div>`;
@@ -115,7 +124,7 @@ function renderVCard(A){
  const c=VV.card,o=VBYID[c.ids[c.i]];
  if(!o){A.innerHTML=`<div class="card"><h2>카드 완료</h2><p style="margin:0">알아요 ${c.k} / ${c.ids.length}</p><div class="row"><button class="btn" id="vTest">이어서 테스트</button><button class="btn ghost" id="vExit">단어 목록</button></div></div>`;return}
  A.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><span class="lbl">암기 카드 · ${c.i+1}/${c.ids.length}</span><button class="btn small ghost" id="vExit">그만하기</button></div>
- <button class="flash vflash" id="vFlip"><div><div class="en">${esc(o.w)}</div><div class="note">${esc(o.pos)}</div>${c.flip?`<div class="ko">${esc(o.ko)}</div>${o.pt?`<div class="vpt">${esc(o.pt)}</div>`:""}${o.ex?`<div class="vex">${esc(o.ex)}<br><span class="note">${esc(o.exk)}</span></div>`:""}${o.syn?`<div class="note">유의어: ${esc(o.syn)}</div>`:""}`:`<div class="note">탭해서 뜻 보기</div>`}</div></button>
+ <button class="flash vflash" id="vFlip"><div><div class="en">${esc(o.w)}</div><div class="note">${esc(vPosKo(o))}</div>${c.flip?`<div class="ko">${esc(o.ko)}</div>${vPosHint(o)?`<div class="vpt">품사 단서: ${esc(vPosHint(o))}</div>`:""}${o.pt?`<div class="vpt">${esc(o.pt)}</div>`:""}${o.ex?`<div class="vex">${esc(o.ex)}<br><span class="note">${esc(o.exk)}</span></div>`:""}${o.syn?`<div class="note">유의어: ${esc(o.syn)}</div>`:""}`:`<div class="note">탭해서 뜻 보기</div>`}</div></button>
  <div class="row"><button class="btn small ghost spk2" data-say="${esc(o.w)}">▶ 발음</button></div>
  <div class="actbar"><div class="in"><button class="btn ghost" id="vUnk">몰라요</button><button class="btn" id="vKnow">알아요</button></div></div></div>`;
 }
@@ -137,7 +146,7 @@ function renderVTest(A){
  <div class="sbar">${t.qs.map((x,i)=>`<i class="${i<t.i?(t.ans[i]===x.a?"d":"x"):i===t.i?"c":""}"></i>`).join("")}</div>
  ${stem}
  <div class="choices">${q.c.map((x,j)=>{let cl="";if(pk!=null){if(j===q.a)cl=" right";else if(j===pk)cl=" wrong"}return `<button class="choice${cl}" data-vpick="${j}" ${pk!=null?"disabled":""}><span class="bub" aria-pressed="${pk===j}">${L[j]}</span><span>${esc(x)}</span></button>`}).join("")}</div>
- ${pk!=null?`<div class="explain${pk===q.a?"":" bad"}" id="vExp"><b>${pk===q.a?"정답":"오답 · 정답 ("+L[q.a]+")"}</b> <b>${esc(q.o.w)}</b> ${esc(q.o.pos)} ${esc(q.o.ko)}${q.o.pt?" — "+esc(q.o.pt):""}${q.k!=="b"&&q.o.ex?`<div class="vex">${esc(q.o.ex)} <span class="note">${esc(q.o.exk)}</span></div>`:""}${q.k==="b"&&q.o.exk?`<div class="note">${esc(q.o.exk)}</div>`:""}</div>
+ ${pk!=null?`<div class="explain${pk===q.a?"":" bad"}" id="vExp"><b>${pk===q.a?"정답":"오답 · 정답 ("+L[q.a]+")"}</b> <b>${esc(q.o.w)}</b> ${esc(vPosKo(q.o))} ${esc(q.o.ko)}${q.o.pt?" — "+esc(q.o.pt):""}${q.k!=="b"&&q.o.ex?`<div class="vex">${esc(q.o.ex)} <span class="note">${esc(q.o.exk)}</span></div>`:""}${q.k==="b"&&q.o.exk?`<div class="note">${esc(q.o.exk)}</div>`:""}</div>
   <div class="actbar"><div class="in"><button class="btn" id="vNext">${t.i+1<t.qs.length?"다음 ("+(t.i+2)+"/"+t.qs.length+")":"결과 보기"}</button></div></div>`:""}</div>`;
  if(pk!=null&&window.innerWidth<=640&&VV.scroll){VV.scroll=false;const e=$("#vExp");if(e)e.scrollIntoView({block:"center"})}
 }

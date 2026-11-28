@@ -303,7 +303,7 @@ function drillHTML(c){
  const d=c.dr[c.dri],sn=SVDRILL[d.si],pk=c.dra[c.dri],role=sn[d.ci].split("|")[1];
  const chunks=sn.map((ch,ci)=>{const [t,r]=ch.split("|");return pk==null?`<span class="dch${ci===d.ci?" tgt":""}">${esc(t)}</span>`:`<span class="dch done r${r}${ci===d.ci?" tgt":""}">${esc(t)}<i>${r}</i></span>`}).join(" ");
  let h=`<div class="card"><div class="row" style="justify-content:space-between"><span class="lbl">주·동·목·보·수 드릴 · ${c.dri+1}/${c.dr.length}</span>${c.kind==="drill"?"":'<span class="note">문제 전 1분 워밍업</span>'}</div>
- <div class="dsent">${chunks}.</div>`;
+ ${pk==null?`<div class="dsent">${chunks}.</div>`:`<div class="dsent small">${chunks}.</div><div class="lbl">문장 분해 (덩어리 = 자리, 작은 글씨 = 품사)</div>${sentenceHTML(SVDRILL_K[d.si])}`}`;
  if(pk==null)h+=`<p class="note" style="margin:0">밑줄 친 부분은 어떤 자리?</p><div class="slots s5">${["S","V","O","C","M"].map(r=>`<button class="slotb" data-dr="${r}"><b>${r}</b><span>${SLOTN[r]}</span></button>`).join("")}</div>`;
  else{const ok=pk===role;h+=`<div class="explain${ok?"":" bad"}"><b>${ok?"정답":"오답 · 정답 "+role}</b> ${esc(sn[d.ci].split("|")[0])} = ${SLOTN[role]}(${role}) → 품사는 ${POSN[SLOT_POS[role]]} 계열 (명동 명형부)</div>
   <div class="actbar"><div class="in"><button class="btn" id="drNext">${c.dri+1<c.dr.length?"다음 ("+(c.dri+2)+"/"+c.dr.length+")":c.kind==="drill"?"결과 보기":"문제 시작"}</button></div></div>`}
@@ -432,6 +432,7 @@ function renderRun(){
  if(pk!=null){
   const ok=pk===q.a;
   h+=`<div class="explain${ok?"":" bad"}" id="rExp"><b>${ok?"정답":"오답 · 정답 ("+L[q.a]+")"}</b> ${esc(q.e)} <span class="note mono">${Math.round((c.ms[i]||0)/1000)}초</span></div>`;
+  if(q.kind==="g")h+=analysisHTML(q);
   if(!ok&&!it.rt){h+=`<div class="errq"><span class="lbl">왜 틀렸나요? (분석에 반영)</span><div class="seg">${[["concept","개념을 몰라서"],["slot","자리 판단 실수"],["vocab","단어 뜻 몰라서"],["time","시간 부족·찍음"]].map(x=>`<button data-err="${x[0]}" aria-pressed="${c.err[i]===x[0]}">${x[1]}</button>`).join("")}</div></div>`}
   if(qu)h+=`<div class="row"><button class="btn small ghost" data-unit="${qu.id}" id="rNote">노트: ${esc(qu.n)}</button></div>`;
   h+=`<div class="actbar"><div class="in"><button class="btn" id="rNext">${c.i+1<c.items.length?"다음 문제 ("+(c.i+2)+"/"+c.items.length+")":c.words.length?"단어로":"결과 보기"}</button></div></div>`;
@@ -500,7 +501,7 @@ function resultHTML(){
 let NOTE=null;
 function noteHTML(id,brief){
  const u=UID[id],s=unitStat(id);
- return `<div class="card note-card"><div class="row" style="justify-content:space-between"><span class="lbl">${esc(GROUPS[u.g][0])} · 단원 ${u.ix}</span>${chip(s.m)}</div><h2>${esc(u.n)}</h2>${id==="u0"?mnemoHTML():""}
+ return `<div class="card note-card"><div class="row" style="justify-content:space-between"><span class="lbl">${esc(GROUPS[u.g][0])} · 단원 ${u.ix}</span>${chip(s.m)}</div><h2>${esc(u.n)}</h2>${id==="u0"?mnemoHTML():""}${{u5:"n",u7:"a",u8:"d",u2:"v"}[id]?ruleCardHTML({u5:"n",u7:"a",u8:"d",u2:"v"}[id]):""}
   ${u.sec.map(sc=>`<div class="nsec"><h3>${esc(sc.h)}</h3><div class="lesson">${sc.rows.map(r=>`<div class="lr"><div><b>${esc(r[0])}</b>${r[1]?`<div class="note">${esc(r[1])}</div>`:""}</div><div class="ex">${esc(r[2]||"")}</div></div>`).join("")}</div></div>`).join("")}
   <div class="explain"><b>시험장 규칙</b> ${esc(u.exam)}</div>
   ${u.trap.length?`<div class="nsec"><h3>함정</h3><ul class="trap">${u.trap.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>`:""}
@@ -512,7 +513,7 @@ function renderNotes(){
  if(NOTE&&UID[NOTE]){A.innerHTML=`<div class="row"><button class="btn small ghost" id="nBack">← 단원 목록</button></div>`+noteHTML(NOTE,false);return}
  const fixes=UNITS.reduce((a,u)=>a+u.fix.length,0);
  A.innerHTML=`<div class="card"><h2>공부의 메인: 문장 구조 S · V · C · O · M</h2><p class="note" style="margin:0">노트 순서 그대로 단원을 만들었습니다. 원래 노트와 다른 부분 ${fixes}곳은 각 단원의 '노트 수정 사항'에 표시했습니다.</p>
-  ${mnemoHTML()}<div class="row"><button class="btn small" id="nDrill">1분 드릴</button><button class="btn small ghost" id="nGuided">단계별 풀이 10문제</button></div></div>`+
+  ${mnemoHTML()}<div class="row"><button class="btn small" id="nDrill">1분 드릴</button><button class="btn small ghost" id="nGuided">단계별 풀이 10문제</button></div></div>`+posRulesAllHTML()+
  GROUPS.map((g,gi)=>`<div class="card"><div class="row" style="justify-content:space-between"><h2>${esc(g[0])}</h2><span class="note">${esc(g[1])}</span></div><div class="ulist">${UNITS.filter(u=>u.g===gi).map(u=>{const s=unitStat(u.id);return `<button class="urow" data-unit="${u.id}"><span><span class="mono note">${u.ix}</span> ${esc(u.n)}${u.fix.length?' <span class="fixtag">수정 '+u.fix.length+'</span>':""}</span>${chip(s.m)}<span class="note mono">${s.seen}/${s.total}</span></button>`}).join("")}</div></div>`).join("");
 }
 $("#v-notes").addEventListener("click",e=>{if(e.target.id==="nBack"){NOTE=null;renderNotes();window.scrollTo(0,0)}if(e.target.id==="nDrill")startRun({drillOnly:true});if(e.target.id==="nGuided")startRun({guided:true})});
