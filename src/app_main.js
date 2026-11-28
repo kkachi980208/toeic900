@@ -26,14 +26,16 @@ SESS.forEach((ss,si)=>{
 P2.forEach((q,i)=>addQ({id:"l-"+i,q:q.q,c:q.c,a:q.a,e:q.e},"lc","기본"));
 P7.qs.forEach((q,i)=>addQ({id:"r-"+i,px:"x",x:P7.text,q:q.q,c:q.c,a:q.a,e:q.e},"rc","기본"));
 NEWQ.forEach(q=>addQ(Object.assign({},q),"g","노트"));
+GQ.forEach(q=>addQ(Object.assign({},q),"g","주동목보수"));
 
 /* ===================== 상태 정리·이전·자가 점검 ===================== */
 function normalize(r){
  const b=blankState();if(!r||typeof r!=="object")return b;
  const o=Object.assign(b,r);
  ["qs","days","wd","vq"].forEach(k=>{if(!o[k]||typeof o[k]!=="object"||Array.isArray(o[k]))o[k]={}});
- ["log","unk","adapt","mocks","scores","vlog","myw"].forEach(k=>{if(!Array.isArray(o[k]))o[k]=[]});
+ ["log","unk","adapt","mocks","scores","vlog","myw","drl"].forEach(k=>{if(!Array.isArray(o[k]))o[k]=[]});
  o.settings=Object.assign(blankState().settings,o.settings||{});
+ if(!o.gs||!Array.isArray(o.gs.vb)||!Array.isArray(o.gs.ps))o.gs={vb:[0,0],ps:[0,0]};
  if(![10,15,20].includes(+o.settings.size))o.settings.size=15;
  if(!/^\d{4}-\d{2}-\d{2}$/.test(o.exam))o.exam="2026-12-27";
  if(!/^\d{4}-\d{2}-\d{2}$/.test(o.start))o.start=TODAY;
@@ -127,6 +129,8 @@ function mergeStates(a,b){
  Object.entries(O.vq).forEach(([id,v])=>{const w=m.vq[id];if(!w||(v.n||0)>(w.n||0))m.vq[id]=v});
  m.vlog=uni(O.vlog,m.vlog,e=>e.t+"|"+e.id+"|"+e.k).sort((x,y)=>x.t-y.t).slice(-800);
  m.myw=uni(O.myw,m.myw,e=>e.id);
+ m.drl=uni(O.drl,m.drl,e=>e.t+"|"+e.si+"|"+e.ci).sort((x,y)=>x.t-y.t).slice(-400);
+ if((O.gs.vb[1]+O.gs.ps[1])>(m.gs.vb[1]+m.gs.ps[1]))m.gs=O.gs;
  m.updatedAt=Math.max(a.updatedAt||0,b.updatedAt||0);
  return m;
 }
@@ -247,7 +251,11 @@ function buildSession(opt){
  opt=opt||{};const p=makePlan(),N=+S.settings.size,used=new Set(),items=[];
  const take=(q,tag)=>{if(q&&!used.has(q.id)){used.add(q.id);items.push({id:q.id,tag})}};
  const due=BANK.filter(q=>S.qs[q.id]&&S.qs[q.id].due<=TODAY).sort((a,b)=>S.qs[a.id].box-S.qs[b.id].box||S.qs[a.id].due.localeCompare(S.qs[b.id].due));
- if(opt.unit){
+ if(opt.drillOnly){}
+ else if(opt.guided){
+  due.filter(q=>q.p).slice(0,3).forEach(q=>take(q,"복습"));
+  rankPool(BANK.filter(q=>q.p&&!used.has(q.id))).slice(0,10-items.length).forEach(q=>take(q,"단계별"));
+ }else if(opt.unit){
   due.filter(q=>q.u===opt.unit).slice(0,4).forEach(q=>take(q,"복습"));
   rankPool(BANK.filter(q=>q.u===opt.unit&&!used.has(q.id))).slice(0,10-items.length).forEach(q=>take(q,"단원"));
  }else{
@@ -265,10 +273,51 @@ function buildSession(opt){
   rankPool(LCB.filter(q=>!used.has(q.id))).slice(0,2).forEach(q=>take(q,"듣기"));
   if(hasRC){const px=rankPool(RCB)[0];if(px)RCB.filter(q=>q.px===px.px).slice(0,2).forEach(q=>take(q,"독해"))}
  }
- const wds=vDue().slice(0,p.words).map(o=>o.id);let wp=S.wpos||0;
+ const wds=(opt.guided||opt.drillOnly||opt.unit)?[]:vDue().slice(0,p.words).map(o=>o.id);let wp=S.wpos||0;
  const cd=vCurrentDay();vDayWords(cd).filter(o=>!S.vq[o.id]).forEach(o=>{if(wds.length<p.words&&!wds.includes(o.id))wds.push(o.id)});
  VW.filter(o=>o.day>0&&!S.vq[o.id]).forEach(o=>{if(wds.length<p.words&&!wds.includes(o.id))wds.push(o.id)});
- return {d:TODAY,kind:opt.unit?"unit":"daily",unit:opt.unit||p.focus,why:opt.unit?"직접 고른 단원":p.why,items,i:0,stage:(opt.unit||p.lessonFirst)?"lesson":"q",ans:{},sl:{},err:{},ms:{},retried:{},words:opt.unit?[]:wds,wi:0,wk:0,flip:false,t0:Date.now(),speed:p.speed,slot:p.slot,wpos:wp};
+ const kind=opt.drillOnly?"drill":opt.guided?"guided":opt.unit?"unit":"daily";
+ const first=(opt.unit||(kind==="daily"&&p.lessonFirst))?"lesson":"q";
+ const dr=(kind==="unit")?[]:makeDrill(opt.drillOnly?10:(drillAcc(30)>=95?3:5));
+ return {d:TODAY,kind,unit:opt.unit||(opt.guided||opt.drillOnly?"u0":p.focus),why:opt.unit?"직접 고른 단원":p.why,items,i:0,stage:dr.length?"drill":first,after:first,dr,dri:0,dra:{},vb:{},ps:{},q0:{},ans:{},sl:{},err:{},ms:{},retried:{},words:(opt.unit||opt.guided||opt.drillOnly)?[]:wds,wi:0,wk:0,flip:false,t0:Date.now(),speed:p.speed,slot:opt.guided?true:p.slot,wpos:wp};
+}
+
+/* ===================== 주·동·목·보·수 ===================== */
+function drillAcc(k){const L4=S.drl.slice(-k);return L4.length?Math.round(L4.filter(x=>x.ok).length/L4.length*100):0}
+function roleAcc(r){const L4=S.drl.filter(x=>x.role===r).slice(-30);return L4.length?Math.round(L4.filter(x=>x.ok).length/L4.length*100):null}
+function makeDrill(n){
+ const roles=["S","V","O","C","M"],out=[],seen=new Set();let g=0;
+ while(out.length<n&&g++<200){
+  const ws=roles.map(r=>{const a=roleAcc(r);return a==null?60:(100-a)+15});let x=Math.random()*ws.reduce((p,q)=>p+q,0),role="S";
+  for(let i=0;i<roles.length;i++){x-=ws[i];if(x<=0){role=roles[i];break}}
+  const cand=[];SVDRILL.forEach((sn,si)=>sn.forEach((ch,ci)=>{if(ch.split("|")[1]===role&&!seen.has(si))cand.push({si,ci})}));
+  if(!cand.length)continue;const pk=cand[Math.floor(Math.random()*cand.length)];seen.add(pk.si);out.push(pk);
+ }
+ return out;
+}
+function mnemoHTML(){return `<div class="mnemo"><div class="mrow">${[["주","S","누가","명사"],["동","V","한다","동사"],["목","O","무엇을","명사"],["보","C","어떤 상태","형용사"],["수","M","언제·어디서·어떻게","부사"]].map(x=>`<div><span class="mk">${x[0]}</span><b class="mono">${x[1]}</b><span>${x[2]}</span><em>${x[3]}</em></div>`).join("")}</div>
+ <ul class="trap"><li><b>품사 짝 = "명동 명형부"</b> → 명동에서 <b>명</b>품 산 <b>형</b>은 <b>부</b>자 (주명·동동·목명·보형·수부)</li>
+ <li><b>몸으로 기억</b>: 주어 = 머리(누가) · 동사 = 심장(없으면 문장이 죽음) · 목적어 = 손(잡는 대상) · 보어 = 거울(주어 모습을 비춤) · 수식어 = 옷(벗겨도 사람은 그대로)</li>
+ <li><b>예외 1개</b>: 명사를 꾸미는 수식어는 형용사, 나머지를 꾸미는 수식어는 부사</li></ul></div>`}
+function drillHTML(c){
+ const d=c.dr[c.dri],sn=SVDRILL[d.si],pk=c.dra[c.dri],role=sn[d.ci].split("|")[1];
+ const chunks=sn.map((ch,ci)=>{const [t,r]=ch.split("|");return pk==null?`<span class="dch${ci===d.ci?" tgt":""}">${esc(t)}</span>`:`<span class="dch done r${r}${ci===d.ci?" tgt":""}">${esc(t)}<i>${r}</i></span>`}).join(" ");
+ let h=`<div class="card"><div class="row" style="justify-content:space-between"><span class="lbl">주·동·목·보·수 드릴 · ${c.dri+1}/${c.dr.length}</span>${c.kind==="drill"?"":'<span class="note">문제 전 1분 워밍업</span>'}</div>
+ <div class="dsent">${chunks}.</div>`;
+ if(pk==null)h+=`<p class="note" style="margin:0">밑줄 친 부분은 어떤 자리?</p><div class="slots s5">${["S","V","O","C","M"].map(r=>`<button class="slotb" data-dr="${r}"><b>${r}</b><span>${SLOTN[r]}</span></button>`).join("")}</div>`;
+ else{const ok=pk===role;h+=`<div class="explain${ok?"":" bad"}"><b>${ok?"정답":"오답 · 정답 "+role}</b> ${esc(sn[d.ci].split("|")[0])} = ${SLOTN[role]}(${role}) → 품사는 ${POSN[SLOT_POS[role]]} 계열 (명동 명형부)</div>
+  <div class="actbar"><div class="in"><button class="btn" id="drNext">${c.dri+1<c.dr.length?"다음 ("+(c.dri+2)+"/"+c.dr.length+")":c.kind==="drill"?"결과 보기":"문제 시작"}</button></div></div>`}
+ return h+`</div>`;
+}
+function guidedStep(c,q,i,it){
+ if(it.rt||!q.p||q.v==null||!c.slot)return null;
+ if(c.vb[i]==null)return "vb";if(c.sl[i]==null)return "sl";if(c.ps[i]==null)return "ps";return null;
+}
+function tokHTML(q,i,c){
+ const vset=(q.v||"").toLowerCase().split(" ").filter(Boolean),r=c.vb[i];
+ return q.s.split(" ").map((t,k)=>{if(t.includes("____"))return `<span class="tok blankt">빈칸</span>`;const nm=t.replace(/[^A-Za-z'-]/g,"").toLowerCase();
+  if(r!=null){const isV=vset.includes(nm);return `<span class="tok${isV?" isv":""}${r.pick===k&&!isV?" miss":""}">${esc(t)}</span>`}
+  return `<button class="tok" data-vb="${k}">${esc(t)}</button>`}).join(" ");
 }
 
 /* ===================== 기록 ===================== */
@@ -315,6 +364,8 @@ function renderHome(){
  <div class="card"><div class="row" style="justify-content:space-between"><h2>프로그램이 바꾼 것</h2><button class="btn small ghost" data-go="stats">분석 보기</button></div>
   ${recent.length?`<ul class="alog">${recent.map(a=>`<li><span class="mono note">${a.d.slice(5).replace("-","/")}</span> ${esc(a.m)}</li>`).join("")}</ul>`:`<p class="empty">세션을 풀면 기록을 분석해서 다음 세션 구성을 스스로 바꿉니다. 바뀐 내용이 여기에 쌓여요.</p>`}
  </div>
+ <div class="card"><div class="row" style="justify-content:space-between"><h2>주·동·목·보·수</h2><span class="note mono">드릴 ${drillAcc(30)||"-"}% · 동사 찾기 ${S.gs.vb[1]?Math.round(S.gs.vb[0]/S.gs.vb[1]*100)+"%":"-"}</span></div>${mnemoHTML()}
+  <div class="row"><button class="btn" id="goDrill">1분 드릴</button><button class="btn ghost" id="goGuided">단계별 풀이 10문제</button></div></div>
  <div class="card"><div class="row" style="justify-content:space-between"><h2>단어</h2><button class="btn small" data-go="voca">단어장 열기</button></div><p class="note" style="margin:0">DAY ${vCurrentDay()} 진행 중 · 외운 단어 ${VW.filter(o=>o.day>0&&vMastered(o.id)).length}/${VW.filter(o=>o.day>0).length} · 오늘 복습 ${vDue().length}개</p></div>
  <div class="card"><h2>약점 TOP 3</h2>${weakList(3)}</div>`;
 }
@@ -334,6 +385,8 @@ document.addEventListener("click",e=>{
 });
 $("#v-home").addEventListener("click",e=>{
  const id=e.target.closest("button")&&e.target.closest("button").id;
+ if(id==="goDrill"){startRun({drillOnly:true});return}
+ if(id==="goGuided"){startRun({guided:true});return}
  if(id==="goRun"){if(S.cur&&S.cur.stage!=="done")show("run");else startRun()}
  if(id==="newRun"){if(e.target.dataset.sure!=="1"){e.target.dataset.sure="1";e.target.textContent="진행 중인 세션을 버리고 새로 시작";return}startRun()}
 });
@@ -347,24 +400,32 @@ function renderRun(){
  const c=S.cur,A=$("#v-run");clearInterval(qTick);
  if(!c){A.innerHTML=`<div class="card"><p class="empty">진행 중인 세션이 없습니다.</p><button class="btn" data-go="home">오늘로</button></div>`;return}
  const u=UID[c.unit];
- const top=`<div class="card runhd"><div class="row" style="justify-content:space-between"><span class="lbl">${c.kind==="unit"?"단원 연습":"오늘의 세션"} · ${esc(u?u.n:"")}</span><button class="btn small ghost" data-go="home">나가기 (저장됨)</button></div>
+ const top=`<div class="card runhd"><div class="row" style="justify-content:space-between"><span class="lbl">${{unit:"단원 연습 · "+(u?u.n:""),guided:"단계별 풀이",drill:"주·동·목·보·수 드릴",daily:"오늘의 세션 · "+(u?u.n:"")}[c.kind]||""}</span><button class="btn small ghost" data-go="home">나가기 (저장됨)</button></div>
   <div class="sbar">${c.items.map((it,i)=>`<i class="${i<c.i?(c.ans[i]===BYID[it.id].a?"d":"x"):i===c.i&&c.stage==="q"?"c":""}"></i>`).join("")}</div></div>`;
+ if(c.stage==="drill"){A.innerHTML=top+drillHTML(c);return}
  if(c.stage==="lesson"){A.innerHTML=top+noteHTML(c.unit,true)+`<div class="actbar"><div class="in"><button class="btn" id="rLessonDone">노트 확인 → 문제 시작</button></div></div>`;return}
  if(c.stage==="words"){
   const o=VBYID[c.words[c.wi]];
   if(!o){A.innerHTML=top+`<div class="card"><h2>단어 완료</h2><p style="margin:0">알아요 ${c.wk} / ${c.words.length}</p><div class="actbar"><div class="in"><button class="btn" id="rFinish">결과 보기</button></div></div></div>`;return}
   A.innerHTML=top+`<div class="card"><div class="row" style="justify-content:space-between"><h2>단어</h2><span class="mono note">${c.wi+1} / ${c.words.length}</span></div><button class="flash vflash" id="rFlip"><div><div class="en">${esc(o.w)}</div><div class="note">DAY ${o.day} · ${esc(o.pos)}</div>${c.flip?`<div class="ko">${esc(o.ko)}</div>${o.pt?`<div class="vpt">${esc(o.pt)}</div>`:""}${o.ex?`<div class="vex">${esc(o.ex)}<br><span class="note">${esc(o.exk)}</span></div>`:""}`:`<div class="note">탭해서 뜻 보기</div>`}</div></button><div class="actbar"><div class="in"><button class="btn ghost" id="rUnk">몰라요</button><button class="btn" id="rKnow">알아요</button></div></div></div>`;return}
  if(c.stage==="done"){document.body.classList.remove("running");A.innerHTML=top+resultHTML();return}
- const q=curQ(),it=c.items[c.i],i=c.i,pk=c.ans[i],needSlot=q.kind==="g"&&c.slot&&q.r&&c.sl[i]==null&&!it.rt;
+ const q=curQ(),it=c.items[c.i],i=c.i,pk=c.ans[i],gstep=guidedStep(c,q,i,it),needSlot=gstep?gstep==="sl":(q.kind==="g"&&c.slot&&q.r&&c.sl[i]==null&&!it.rt);
  const qu=q.kind==="g"?UID[q.u]:null;
  let h=`<div class="card qcard"><div class="row" style="justify-content:space-between"><span class="row" style="gap:6px"><span class="qn">${i+1}</span><span class="tagc">${esc(it.rt?"다시":it.tag)}</span><span class="note">${q.kind==="g"?esc(qu.n):q.kind==="lc"?"Part 2 듣기":"Part 7 독해"}</span></span><span class="clock mono" id="qClock">${pk!=null?Math.round((c.ms[i]||0)/1000)+"초":"0초"}</span></div>`;
- if(q.kind==="g")h+=`<div class="q-stem">${blankFill(q,pk)}</div>`;
- else if(q.kind==="lc")h+=`<div class="row"><button class="btn small" id="rSay">▶ 듣기</button><button class="btn small ghost" id="rScr">${c.scr?"스크립트 숨기기":"스크립트 보기"}</button></div>${pk!=null||c.scr?`<div class="passage">Q. ${esc(q.q)}\n${q.c.map((x,j)=>`(${L[j]}) ${esc(x)}`).join("\n")}</div>`:""}`;
- else h+=`<div class="passage">${esc(q.x)}</div><b>${esc(q.q)}</b>`;
+ if(q.kind==="g"&&q.p&&q.v!=null&&c.slot&&!it.rt&&(c.vb[i]==null||pk==null))h+=`<div class="q-stem toks">${tokHTML(q,i,c)}</div>`;
+ else if(q.kind==="g")h+=`<div class="q-stem">${blankFill(q,pk)}</div>`;
+ if(q.kind==="g"&&c.vb[i]!=null&&!it.rt){const r=c.vb[i];h+=`<div class="explain${r.ok?"":" bad"}"><b>1단계 동사 ${r.ok?"정답":"오답"}</b> ${q.v?"이 문장의 동사는 <b>"+esc(q.v)+"</b>":"이 문장에는 동사가 없음 → 빈칸이 동사(V)"}</div>`}
+ if(gstep==="vb"){h+=`<div class="slotq"><span class="lbl">1단계 · 문장의 동사(V)를 누르세요</span><div class="row"><button class="btn small ghost" data-vb="none">동사가 없다 → 빈칸이 동사</button></div><p class="note" style="margin:0">"~하다/~이다"로 해석되는 진짜 동사. will be held처럼 여러 단어면 그중 하나만 눌러도 됩니다.</p></div>`}
+ if(q.kind==="lc")h+=`<div class="row"><button class="btn small" id="rSay">▶ 듣기</button><button class="btn small ghost" id="rScr">${c.scr?"스크립트 숨기기":"스크립트 보기"}</button></div>${pk!=null||c.scr?`<div class="passage">Q. ${esc(q.q)}\n${q.c.map((x,j)=>`(${L[j]}) ${esc(x)}`).join("\n")}</div>`:""}`;
+ else if(q.kind==="rc")h+=`<div class="passage">${esc(q.x)}</div><b>${esc(q.q)}</b>`;
  if(needSlot){
-  h+=`<div class="slotq"><span class="lbl">1단계 · 빈칸은 어떤 자리?</span><div class="slots">${SLOTS.map(s=>`<button class="slotb" data-slot="${s[0]}"><b>${s[0]==="J"?"연결":s[0]}</b><span>${s[1]}</span></button>`).join("")}</div><p class="note" style="margin:0">문장의 동사(V)부터 찾고, 빈칸이 S·V·O·C·M 중 어디인지 고르세요. 접속사·전치사·관계사 자리는 '연결'.</p></div>`;
- }else{
-  if(q.kind==="g"&&c.sl[i]!=null&&!it.rt){const okS=c.sl[i]===q.r;h+=`<div class="explain${okS?"":" bad"}"><b>자리 ${okS?"정답":"오답"}</b> 이 빈칸은 ${SLOTN[q.r]}(${q.r==="J"?"연결":q.r}) 자리${okS?"":" — 고른 답: "+SLOTN[c.sl[i]]}</div>`}
+  h+=`<div class="slotq"><span class="lbl">${gstep?"2단계":"1단계"} · 빈칸은 어떤 자리?</span><div class="slots">${SLOTS.map(s=>`<button class="slotb" data-slot="${s[0]}"><b>${s[0]==="J"?"연결":s[0]}</b><span>${s[1]}</span></button>`).join("")}</div><p class="note" style="margin:0">문장의 동사(V)부터 찾고, 빈칸이 S·V·O·C·M 중 어디인지 고르세요. 접속사·전치사·관계사 자리는 '연결'.</p></div>`;
+ }else if(gstep==="ps"){
+  const okS=c.sl[i]===q.r;h+=`<div class="explain${okS?"":" bad"}"><b>2단계 자리 ${okS?"정답":"오답"}</b> 이 빈칸은 ${SLOTN[q.r]}(${q.r}) 자리</div>`;
+  h+=`<div class="slotq"><span class="lbl">3단계 · 그 자리에 들어갈 품사는?</span><div class="slots s4">${["n","v","adj","adv"].map(p=>`<button class="slotb" data-ps="${p}"><b>${POSN[p].slice(0,1)}</b><span>${POSN[p]}</span></button>`).join("")}</div><p class="note" style="margin:0">명동 명형부: 주명·동동·목명·보형·수부. 명사를 꾸미는 수식어는 형용사.</p></div>`;
+ }else if(!gstep){
+  if(q.kind==="g"&&c.ps[i]!=null&&!it.rt){const okP=c.ps[i]===q.p;h+=`<div class="explain${okP?"":" bad"}"><b>3단계 품사 ${okP?"정답":"오답"}</b> ${SLOTN[q.r]}(${q.r}) → ${POSN[q.p]}${q.r==="M"&&q.p==="adj"?" (명사를 꾸미는 수식어)":""}</div>`}
+  if(q.kind==="g"&&c.sl[i]!=null&&!it.rt&&!(q.p&&c.ps[i]!=null)){const okS=c.sl[i]===q.r;h+=`<div class="explain${okS?"":" bad"}"><b>자리 ${okS?"정답":"오답"}</b> 이 빈칸은 ${SLOTN[q.r]}(${q.r==="J"?"연결":q.r}) 자리${okS?"":" — 고른 답: "+SLOTN[c.sl[i]]}</div>`}
   const hide=q.kind==="lc"&&pk==null&&!c.scr;
   h+=`<div class="choices">${q.c.map((x,j)=>{let cl="";if(pk!=null){if(j===q.a)cl=" right";else if(j===pk)cl=" wrong"}return `<button class="choice${cl}" data-pick="${j}" ${pk!=null?"disabled":""}><span class="bub" aria-pressed="${pk===j}">${L[j]}</span><span>${hide?'<span class="muted">음성 ('+L[j]+')</span>':esc(x)}</span></button>`}).join("")}</div>`;
  }
@@ -379,11 +440,17 @@ function renderRun(){
  A.innerHTML=top+h;
  document.body.classList.toggle("running",!$("#v-run").hidden);
  if(pk!=null&&window.innerWidth<=640){const ex=A.querySelector(".qcard .explain:last-of-type, .qcard .errq");const t=A.querySelector("#rExp")||ex;if(t&&RUN_SCROLL){RUN_SCROLL=false;t.scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}}
- if(pk==null){qStart=Date.now();const el=$("#qClock");qTick=setInterval(()=>{const s=Math.floor((Date.now()-qStart)/1000);el.textContent=s+"초"+(c.speed?" / "+c.speed:"");el.classList.toggle("over",!!c.speed&&s>c.speed)},500)}
+ if(pk==null){c.q0=c.q0||{};if(!c.q0[i])c.q0[i]=Date.now();qStart=c.q0[i];const el=$("#qClock");qTick=setInterval(()=>{const s=Math.floor((Date.now()-qStart)/1000);el.textContent=s+"초"+(c.speed?" / "+c.speed:"");el.classList.toggle("over",!!c.speed&&s>c.speed)},500)}
 }
 $("#v-run").addEventListener("click",e=>{
  const c=S.cur;if(!c)return;const b=e.target.closest("button");if(!b)return;const q=curQ(),i=c.i;
  if(b.id==="rNote"){e.stopPropagation();NOTE=b.dataset.unit;show("notes");return}
+ if(b.dataset.dr){const d=c.dr[c.dri];if(c.dra[c.dri]!=null)return;const role=SVDRILL[d.si][d.ci].split("|")[1];c.dra[c.dri]=b.dataset.dr;S.drl.push({t:Date.now(),si:d.si,ci:d.ci,role,ok:b.dataset.dr===role?1:0});if(S.drl.length>400)S.drl=S.drl.slice(-400);save();renderRun();return}
+ if(b.id==="drNext"){if(c.dri+1<c.dr.length)c.dri++;else if(c.kind==="drill"){c.stage="done";finishRun()}else c.stage=c.after;save();renderRun();window.scrollTo(0,0);return}
+ if(b.dataset.vb!=null&&c.vb[i]==null){const vset=(q.v||"").toLowerCase().split(" ").filter(Boolean);let ok,pick=null;
+  if(b.dataset.vb==="none")ok=!q.v;else{pick=+b.dataset.vb;const t=q.s.split(" ")[pick].replace(/[^A-Za-z'-]/g,"").toLowerCase();ok=!!q.v&&vset.includes(t)}
+  c.vb[i]={pick,ok};S.gs.vb[1]++;if(ok)S.gs.vb[0]++;save();renderRun();return}
+ if(b.dataset.ps&&c.ps[i]==null){c.ps[i]=b.dataset.ps;S.gs.ps[1]++;if(b.dataset.ps===q.p)S.gs.ps[0]++;save();renderRun();return}
  if(b.dataset.slot){c.sl[i]=b.dataset.slot;save();renderRun();return}
  if(b.dataset.pick!=null&&c.ans[i]==null){
   const pk=+b.dataset.pick,ok=pk===q.a,ms=Math.min(Date.now()-qStart,180000),it=c.items[i];
@@ -403,6 +470,8 @@ $("#v-run").addEventListener("click",e=>{
   c.wi++;c.flip=false;save();renderRun();return}
  if(b.id==="rFinish"){c.stage="done";finishRun();save();renderRun();return}
  if(b.id==="rAgain"){startRun();return}
+ if(b.id==="rDrill"){startRun({drillOnly:true});return}
+ if(b.id==="rGuided"){startRun({guided:true});return}
 });
 function finishRun(){
  const c=S.cur;if(c.finished)return;c.finished=1;
@@ -417,7 +486,9 @@ function resultHTML(){
  const avg=first.length?Math.round(first.reduce((a,x)=>a+(c.ms[x.i]||0),0)/first.length/1000):0;
  const sl=first.filter(x=>c.sl[x.i]!=null);const slOk=sl.filter(x=>c.sl[x.i]===x.q.r).length;
  const p=S.plan;
- return `<div class="card"><div class="res"><div class="big mono">${ok}<span style="font-size:20px">/${first.length}</span></div><div class="note">평균 ${avg}초${sl.length?" · 자리 판단 "+slOk+"/"+sl.length:""} · 단어 ${c.wk}/${c.words.length}</div></div>
+ const dn=c.dr?c.dr.length:0,dok=dn?Object.keys(c.dra).filter(k=>c.dra[k]===SVDRILL[c.dr[k].si][c.dr[k].ci].split("|")[1]).length:0;
+ if(c.kind==="drill")return `<div class="card"><div class="res"><div class="big mono">${dok}<span style="font-size:20px">/${dn}</span></div><div class="note">주·동·목·보·수 드릴 · 최근 30개 정답률 ${drillAcc(30)}%</div></div>${mnemoHTML()}<div class="row"><button class="btn" id="rDrill">한 번 더</button><button class="btn ghost" id="rGuided">단계별 풀이 10문제</button><button class="btn ghost" data-go="home">오늘로</button></div></div>`;
+ return `<div class="card"><div class="res"><div class="big mono">${ok}<span style="font-size:20px">/${first.length}</span></div><div class="note">${dn?"드릴 "+dok+"/"+dn+" · ":""}평균 ${avg}초${sl.length?" · 자리 판단 "+slOk+"/"+sl.length:""} · 단어 ${c.wk}/${c.words.length}</div></div>
   <div class="tbl"><table><thead><tr><th>영역</th><th style="text-align:right">정답</th></tr></thead><tbody>${Object.entries(per).map(([k,v])=>`<tr><td>${esc(k)}</td><td class="n">${v[0]}/${v[1]}</td></tr>`).join("")}</tbody></table></div></div>
   <div class="card"><h2>다음 세션은 이렇게 바뀝니다</h2>
    ${c.msgs&&c.msgs.length?`<ul class="alog">${c.msgs.map(m=>`<li>${esc(m)}</li>`).join("")}</ul>`:`<p class="note" style="margin:0">구성 유지. 집중 단원: ${esc(UID[p.focus].n)} (${esc(p.why)})</p>`}
@@ -429,7 +500,7 @@ function resultHTML(){
 let NOTE=null;
 function noteHTML(id,brief){
  const u=UID[id],s=unitStat(id);
- return `<div class="card note-card"><div class="row" style="justify-content:space-between"><span class="lbl">${esc(GROUPS[u.g][0])} · 단원 ${u.ix}</span>${chip(s.m)}</div><h2>${esc(u.n)}</h2>
+ return `<div class="card note-card"><div class="row" style="justify-content:space-between"><span class="lbl">${esc(GROUPS[u.g][0])} · 단원 ${u.ix}</span>${chip(s.m)}</div><h2>${esc(u.n)}</h2>${id==="u0"?mnemoHTML():""}
   ${u.sec.map(sc=>`<div class="nsec"><h3>${esc(sc.h)}</h3><div class="lesson">${sc.rows.map(r=>`<div class="lr"><div><b>${esc(r[0])}</b>${r[1]?`<div class="note">${esc(r[1])}</div>`:""}</div><div class="ex">${esc(r[2]||"")}</div></div>`).join("")}</div></div>`).join("")}
   <div class="explain"><b>시험장 규칙</b> ${esc(u.exam)}</div>
   ${u.trap.length?`<div class="nsec"><h3>함정</h3><ul class="trap">${u.trap.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>`:""}
@@ -441,10 +512,10 @@ function renderNotes(){
  if(NOTE&&UID[NOTE]){A.innerHTML=`<div class="row"><button class="btn small ghost" id="nBack">← 단원 목록</button></div>`+noteHTML(NOTE,false);return}
  const fixes=UNITS.reduce((a,u)=>a+u.fix.length,0);
  A.innerHTML=`<div class="card"><h2>공부의 메인: 문장 구조 S · V · C · O · M</h2><p class="note" style="margin:0">노트 순서 그대로 단원을 만들었습니다. 원래 노트와 다른 부분 ${fixes}곳은 각 단원의 '노트 수정 사항'에 표시했습니다.</p>
-  <div class="svcom">${SLOTS.slice(0,5).map(s=>`<div><b>${s[0]}</b><span>${s[1]}</span></div>`).join("")}</div></div>`+
+  ${mnemoHTML()}<div class="row"><button class="btn small" id="nDrill">1분 드릴</button><button class="btn small ghost" id="nGuided">단계별 풀이 10문제</button></div></div>`+
  GROUPS.map((g,gi)=>`<div class="card"><div class="row" style="justify-content:space-between"><h2>${esc(g[0])}</h2><span class="note">${esc(g[1])}</span></div><div class="ulist">${UNITS.filter(u=>u.g===gi).map(u=>{const s=unitStat(u.id);return `<button class="urow" data-unit="${u.id}"><span><span class="mono note">${u.ix}</span> ${esc(u.n)}${u.fix.length?' <span class="fixtag">수정 '+u.fix.length+'</span>':""}</span>${chip(s.m)}<span class="note mono">${s.seen}/${s.total}</span></button>`}).join("")}</div></div>`).join("");
 }
-$("#v-notes").addEventListener("click",e=>{if(e.target.id==="nBack"){NOTE=null;renderNotes();window.scrollTo(0,0)}});
+$("#v-notes").addEventListener("click",e=>{if(e.target.id==="nBack"){NOTE=null;renderNotes();window.scrollTo(0,0)}if(e.target.id==="nDrill")startRun({drillOnly:true});if(e.target.id==="nGuided")startRun({guided:true})});
 
 /* ===================== 분석 ===================== */
 function renderStats(){
@@ -457,6 +528,8 @@ function renderStats(){
   <div><span class="lbl">정답 평균 시간</span><b class="mono">${avg==null?"-":avg+"초"}</b></div>
   <div><span class="lbl">연속 학습</span><b class="mono">${streak()}일</b></div></div>
   <p class="note" style="margin:0">Part 5 예상 정답: ${acc==null?"기록 부족":"약 "+Math.round(acc*0.3)+" / 30 (추정: 최근 정답률 × 30)"} · 목표는 문항당 20초 이내</p></div>`;
+ h+=`<div class="card"><h2>주·동·목·보·수 실력</h2><div class="tiles"><div><span class="lbl">드릴 (최근 30)</span><b class="mono">${S.drl.length?drillAcc(30)+"%":"-"}</b></div><div><span class="lbl">동사 찾기</span><b class="mono">${S.gs.vb[1]?Math.round(S.gs.vb[0]/S.gs.vb[1]*100)+"%":"-"}</b></div><div><span class="lbl">품사 고르기</span><b class="mono">${S.gs.ps[1]?Math.round(S.gs.ps[0]/S.gs.ps[1]*100)+"%":"-"}</b></div><div><span class="lbl">드릴 횟수</span><b class="mono">${S.drl.length}</b></div></div>
+  <p class="note" style="margin:0">자리별 드릴 정답률: ${["S","V","O","C","M"].map(r=>{const a=roleAcc(r);return r+" "+(a==null?"-":a+"%")}).join(" · ")} — 낮은 자리가 드릴에 더 자주 나옵니다.</p></div>`;
  h+=vStatsHTML();
  h+=`<div class="card"><h2>단원별 실력</h2><p class="note" style="margin:0">최근 20문제 기준, 최근 것일수록 크게 반영. 3문제 미만은 미학습.</p><div class="bars">${UNITS.map(u=>{const s=unitStat(u.id),l=lvl(s.m);return `<button class="brow" data-unit="${u.id}"><span class="bn">${esc(u.n)}</span><span class="bt"><i class="${l[1]}" style="width:${s.m||0}%"></i></span><span class="bv mono">${s.m==null?"-":s.m+"%"}</span></button>`}).join("")}</div></div>`;
  h+=`<div class="card chart"><h2>최근 14일</h2>${trendSVG()}</div>`;
