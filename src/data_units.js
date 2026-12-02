@@ -29,7 +29,7 @@ const UNITS=[
  exam:"보기가 시제만 다르면 문장 속 시간 표현에 동그라미 → 표의 짝으로 바로 고른다.",
  trap:["when/if 절 안에 will 고르기","yesterday와 현재완료 같이 쓰기"],fix:[]},
 {id:"u5",g:1,n:"명사",
- sec:[{h:"명사 접미사 (노트 + 추가)",rows:[["-tion -sion -ment -ence/-ance -ness -ty -ship","사물·개념","installation, approval"],["-er -or -ee -ant -ist","사람","employee, applicant, consultant"],["함정: -al로 끝나는 명사","approval, proposal, arrival, renewal, rental","written approval"],["함정: -ive로 끝나는 명사","representative, initiative, alternative, objective","a sales representative"]]},
+ sec:[{h:"관사 a / an / the",rows:[["a / an","셀 수 있는 단수 명사를 처음 말할 때. an은 모음 '소리' 앞","an hour, an honest man, a university"],["the","이미 아는 것 · 하나뿐인 것 · 최상급·서수 앞","the CEO, the first, the best"],["관사를 못 쓰는 경우","불가산명사·복수명사 앞에 a/an X","information (O) / an information (X)"],["관사 뒤 빈칸","a/the + ____ + of → 명사 / a/the + ____ + 명사 → 형용사","the approval of / a reliable supplier"]]},{h:"명사 접미사 (노트 + 추가)",rows:[["-tion -sion -ment -ence/-ance -ness -ty -ship","사물·개념","installation, approval"],["-er -or -ee -ant -ist","사람","employee, applicant, consultant"],["함정: -al로 끝나는 명사","approval, proposal, arrival, renewal, rental","written approval"],["함정: -ive로 끝나는 명사","representative, initiative, alternative, objective","a sales representative"]]},
   {h:"명사 자리",rows:[["주어 S","동사 앞","Installation will begin."],["목적어 O","타동사 뒤","review the proposal"],["보어 C","be 뒤 (사람·직책)","She is the new representative."],["전치사 뒤","전치사의 목적어","for more information"],["관사·소유격·형용사 뒤","a / the / their / written + ____","the ____ of"]]},
   {h:"가산 vs 불가산",rows:[["가산명사","단수면 a/an 필수, 복수면 -s/-es","a discount / many complaints"],["가산 예 (노트)","employee, discount, refund, price, account, requirement, month",""],["불가산명사","a/an도 -s도 못 붙음. 단수동사","information was / equipment is"],["불가산 예 (노트+추가)","access, information, knowledge, attendance, advice, housing, equipment, furniture, merchandise, baggage",""]]},
   {h:"동사와 모양이 같은 명사 (노트)",rows:[["love, work, help, account, fire, oil, visit, review, change, access, request, impact, feature, offer, increase, decrease, place","자리로 판단: 관사·형용사 뒤면 명사","an increase in sales / a request for"]]}],
@@ -71,8 +71,8 @@ const UNITS=[
  exam:"빈칸 뒤가 주어+동사 → 접속사 / 명사(구)만 → 전치사 / 쉼표 뒤 단독 연결어 → 접속부사.",
  trap:["Despite + 주어+동사 → 오답","however를 접속사처럼 두 절 사이에 넣기","neither ~ or (X) → neither ~ nor"],
  fix:[["therefore = 그러므로(so) / however = 그렇지만(but)","뜻은 맞지만 품사가 다르다. so·but은 접속사라 두 문장을 이을 수 있고, therefore·however는 접속부사라 못 잇는다."]]},
-{id:"u11",g:2,n:"명사절",
- sec:[{h:"명사절 = 문장이 통째로 명사 자리(S·O·C)에 들어간 것 (노트)",rows:[["주어 자리","What he said is true.",""],["목적어 자리","I know that she is busy.",""],["보어 자리","The problem is that we are late.",""]]},
+{id:"u11",g:2,n:"명사절·의문사",
+ sec:[{h:"간접의문문 (의문사가 명사절을 이끌 때)",rows:[["어순: 의문사 + 주어 + 동사","직접: Where is the station? → 간접: where the station is","Could you tell me where the station is?"],["의문사 뜻","who 누가 · what 무엇 · when 언제 · where 어디 · why 왜 · how 어떻게","how we can reduce costs"]]},{h:"명사절 = 문장이 통째로 명사 자리(S·O·C)에 들어간 것 (노트)",rows:[["주어 자리","What he said is true.",""],["목적어 자리","I know that she is busy.",""],["보어 자리","The problem is that we are late.",""]]},
   {h:"명사절 접속사",rows:[["that","~라는 것. 뒤 완전한 문장","said that the shipment would arrive"],["if / whether","~인지. 뒤 완전. if는 주어 자리·전치사 뒤·to V 앞 불가","decide whether to hire"],["how / why / when / where","뒤 완전한 문장","how we can reduce costs"],["who / what / which / whom","뒤 불완전 (주어·목적어 빠짐)","What the client wants is ..."],["whose + 명사","뒤에 반드시 명사가 붙음","whose idea it was"]]}],
  exam:"뒤 문장이 완전하면 that/whether/how 계열, 주어나 목적어가 빠져 있으면 what/who.",
  trap:["what vs that: 뒤가 완전하면 that, 불완전하면 what","if to V (X) → whether to V"],
@@ -100,16 +100,23 @@ const UNITS=[
 {id:"u16",g:4,n:"가정법",
  sec:[{h:"공식",rows:[["Should + 주어 + V, 명령문","혹시 ~하면 (토익 최다)","Should you have questions, call us."],["If + 과거, would + V","현재 반대",""],["If + had p.p., would have p.p.","과거 반대",""],["Had + 주어 + p.p.","If 생략 도치",""]]}],
  exam:"주절에 would have p.p. → Had / 빈칸 뒤 동사원형 + 명령문 → Should.",trap:["If 자리에 Had·Should 구분"],fix:[]},
-{id:"u17",g:5,n:"병치·도치",
+{id:"u17",g:5,n:"병치·도치·강조",
  sec:[{h:"병치 = and·or·but 앞뒤는 같은 모양",rows:[["등위접속사 앞뒤 품사·형태 일치","명사-명사, 형용사-형용사, 동사원형-동사원형","fast and reliable"],["상관접속사도 A·B 형태 일치","both A and B / not only A but also B / either A or B","both quickly and accurately"],["비교 대상 일치","than 뒤에 that of / those of로 같은 대상 비교","higher than that of last year"]]},
+  {h:"강조",rows:[["It is/was + 강조할 말 + that/who","그건 바로 ~이다 (사람이면 who도 가능)","It was Ms. Kim who designed the logo."],["do/does/did + 동사원형","정말 ~하다","We did receive your e-mail."],["재귀대명사 강조","직접, 스스로","The CEO herself answered the call."]]},
   {h:"도치 = 강조어가 맨 앞에 오면 어순이 바뀜",rows:[["부정어가 맨 앞 → 조동사 + 주어","Never / Rarely / Hardly / Seldom","Rarely does the office close early."],["Only + 부사(구·절)가 맨 앞 → 조동사 + 주어","Only after ~ did/was/can + 주어","Only after the meeting did he call."],["보어가 맨 앞 → be동사 + 주어","Attached / Enclosed / Included is(are) + 주어","Enclosed is a copy of the invoice."],["So / Neither + 조동사 + 주어","나도 그렇다 / 나도 아니다","So does Ms. Kim."]]}],
  exam:"빈칸 앞뒤에 and·or·but이 있으면 반대편 단어의 품사·형태를 그대로 따른다. 문장 맨 앞이 Never·Rarely·Only·Enclosed면 뒤 어순(조동사·be + 주어)을 확인한다.",
  trap:["and 뒤를 앞과 다른 품사로 고르기","Enclosed is/are는 뒤에 오는 진짜 주어에 수 일치","도치 문장에서 주어 수(단수/복수)로 does/do, was/were 결정"],fix:[]}
 ];
 
+UNITS.push({id:"u18",g:1,n:"조동사",
+ sec:[{h:"조동사 기본",rows:[["조동사 + 동사원형","will · can · may · must · should 뒤는 무조건 원형 (to X, -s X)","must wear / should change"],["대신 쓰는 말","have to = must · be able to = can · be going to = will","has to submit"],["조동사 + have p.p.","should have p.p. ~했어야 했는데 / must have p.p. ~했음이 틀림없다","should have called"]]},
+  {h:"당위성 that절 (토익 빈출)",rows:[["요구·제안·주장 동사 + that S (should) 동사원형","insist · recommend · suggest · request · require · ask · demand","insisted that the report be submitted"],["필수·중요 형용사 + that S (should) 동사원형","essential · important · necessary · imperative","It is essential that every employee complete ~"],["should가 빠져도 동사원형 그대로","주어가 단수여도 -s 안 붙임, 수동이면 be p.p.","that he attend (attends X)"]]}],
+ exam:"조동사 뒤 빈칸 → 동사원형. that절인데 주어 뒤 동사가 원형이면 앞에 insist·recommend·essential이 있는지 확인(당위성 should 생략).",
+ trap:["당위성 that절에 -s 붙은 동사나 과거형 고르기","수동이 필요한데 원형 동사만 고르기 (be submitted)","have to의 주어 수 일치 (He has to)"],fix:[]});
+
 /* RC 기본서 Section 순서로 정렬 (단원 id는 유지) */
-const RC_ORDER=["u0","u1","u2","u3","u4","u16","u14","u5","u6","u7","u8","u9","u10","u12","u11","u13","u17","u15"];
-const RC_G={u0:0,u1:0,u2:1,u3:1,u4:1,u16:1,u14:2,u5:3,u6:3,u7:3,u8:3,u9:3,u10:4,u12:4,u11:4,u13:5,u17:5,u15:6};
+const RC_ORDER=["u0","u1","u2","u3","u4","u18","u16","u14","u5","u6","u7","u8","u9","u10","u12","u11","u13","u17","u15"];
+const RC_G={u0:0,u1:0,u2:1,u3:1,u4:1,u18:1,u16:1,u14:2,u5:3,u6:3,u7:3,u8:3,u9:3,u10:4,u12:4,u11:4,u13:5,u17:5,u15:6};
 UNITS.sort((a,b)=>RC_ORDER.indexOf(a.id)-RC_ORDER.indexOf(b.id));
 UNITS.forEach(u=>{u.g=RC_G[u.id]});
 
@@ -183,5 +190,13 @@ const NEWQ=[
 {id:"n17-3",u:"u17",r:"M",s:"The manager spoke both clearly and ____.",c:["confident","confidence","confidently","confide"],a:2,e:"both A and B: clearly(부사)와 같은 부사."},
 {id:"n17-4",u:"u17",r:"V",s:"Rarely ____ the factory stop production during the holidays.",c:["do","does","is","has"],a:1,e:"부정어 Rarely 문두 → 조동사 + 주어 도치. 주어 the factory 단수 + 뒤 동사원형 stop → does."},
 {id:"n17-5",u:"u17",r:"C",s:"____ is a copy of the revised contract.",c:["Enclose","Enclosing","Enclosed","Enclosure"],a:2,e:"보어 도치: Enclosed is + 주어 (= A copy ~ is enclosed)."},
-{id:"n17-6",u:"u17",r:"V",s:"Only after the inspection was finished ____ the workers allowed to enter.",c:["was","were","did","had"],a:1,e:"Only after ~ 문두 → 도치. 주어 the workers 복수 + 수동(allowed) → were."}
+{id:"n17-6",u:"u17",r:"V",s:"Only after the inspection was finished ____ the workers allowed to enter.",c:["was","were","did","had"],a:1,e:"Only after ~ 문두 → 도치. 주어 the workers 복수 + 수동(allowed) → were."},
+{id:"n17-7",u:"u17",r:"J",s:"It was Ms. Kim ____ designed the new company logo.",c:["who","which","what","whose"],a:0,e:"It was + 사람 + who/that ~ 강조 구문. 강조되는 말이 사람 → who."},
+{id:"n11-9",u:"u11",r:"J",s:"Could you tell me where ____?",c:["the station is","is the station","the station","does the station"],a:0,e:"간접의문문 어순: 의문사 + 주어 + 동사 → where the station is."},
+{id:"n18-1",u:"u18",r:"V",s:"The manager insisted that the report ____ by Friday.",c:["submit","be submitted","was submitted","is submitted"],a:1,e:"insist that S (should) 동사원형. 보고서는 제출'되는' 것 → be submitted."},
+{id:"n18-2",u:"u18",r:"V",s:"It is essential that every employee ____ the safety training.",c:["completes","complete","completed","will complete"],a:1,e:"essential that S (should) 동사원형 → 주어가 단수여도 complete."},
+{id:"n18-3",u:"u18",r:"V",s:"The director recommended that the meeting ____ postponed.",c:["is","be","was","being"],a:1,e:"recommend that S (should) 동사원형 → be postponed."},
+{id:"n18-4",u:"u18",r:"V",s:"Visitors ____ wear a badge at all times while in the factory.",c:["must","should be","has to","having to"],a:0,e:"조동사 must + 동사원형 wear. has to는 주어 복수와 안 맞음."},
+{id:"n18-5",u:"u18",r:"V",s:"Customers who wish to return an item ____ present the original receipt.",c:["must","may be","are","having"],a:0,e:"뒤에 동사원형 present → 조동사 must."},
+{id:"n18-6",u:"u18",r:"V",s:"We ____ to finish the project before the deadline.",c:["have","must","should","can"],a:0,e:"뒤에 to V → have to (= must). 조동사 뒤에는 to가 오지 않음."},
 ];

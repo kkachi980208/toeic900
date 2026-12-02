@@ -343,12 +343,53 @@ button.tok:hover{border-color:var(--omr)}
 .prow span:first-child{color:var(--muted);font-weight:700}
 .vpos{font-size:11.5px;font-weight:700;border-radius:99px;padding:0 8px;border:1px solid var(--line);color:var(--muted)}
 .vpos.pn{color:#3d63b8;border-color:#7a9be0}.vpos.pa{color:#a86a12;border-color:#e0a84a}.vpos.pd{color:#6a52c2;border-color:#9b86e0}.vpos.pv{color:#c2335a;border-color:#e07a96}
+
+/* ---------- 비주얼 그래머 ---------- */
+.vgmap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+.vgmap svg{display:block;width:100%;min-width:760px;height:auto}
+.vgn{cursor:pointer}
+.vgn:hover rect,.vgn:focus rect{stroke-width:3}
+.vgn:focus{outline:none}
+.vgbr{display:grid;gap:10px}
+.vgbrow{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;align-items:start}
+@media (max-width:480px){.vgbrow{grid-template-columns:1fr;gap:4px}}
+.vgbh{color:#fff;font-weight:700;font-size:13px;border-radius:6px;padding:4px 8px;text-align:center}
+.vgchips{display:flex;flex-wrap:wrap;gap:6px}
+.vgchip{font:600 14px var(--body);padding:6px 12px;border-radius:99px;border:1.5px dashed;background:var(--card);color:var(--ink);cursor:pointer;min-height:36px}
+.vgchip.seen{border-style:solid}
+.vgchip.lv1{background:var(--omr-soft)}.vgchip.lv2{background:#fff3dc}.vgchip.lv3,.vgchip.lv4{background:var(--good-soft)}
+.vgt{font-family:var(--display);font-weight:400;font-size:28px}
+.vgv{display:grid;gap:8px;padding:12px;border-radius:10px;background:var(--paper);border:1px solid var(--line);overflow-x:auto}
+.vrw{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.vrl{font:700 12px var(--mono);color:var(--muted);min-width:64px}
+.vrx{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.vb{display:inline-grid;justify-items:center;padding:6px 10px;border-radius:8px;background:var(--card);border:1.5px solid var(--line);line-height:1.25}
+.vb b{font-size:14.5px;color:#1b2333}
+.vb i{font-style:normal;font-size:11px;color:#5b6578}
+.vb.rS{background:#e7efff;border-color:#7a9be0}.vb.rV{background:#ffe5ec;border-color:#e07a96}.vb.rO{background:#e3f5ea;border-color:#5fb487}.vb.rC{background:#fff1d6;border-color:#e0a84a}.vb.rM{background:#efe9ff;border-color:#9b86e0}
+.vb:not([class*=" r"]) b{color:var(--ink)}
+.vb.vx{border-style:dashed;opacity:.75}
+.vb.vx b{text-decoration:line-through}
+.va{font-weight:700;color:var(--muted)}
+.vcap{margin:0;font-size:13.5px;color:var(--omr);font-weight:600}
+.vtb{border-collapse:collapse;width:100%;font-size:14px}
+.vtb th{text-align:left;color:var(--muted);font-weight:700;padding:6px 8px;border-bottom:1px solid var(--line);width:42%}
+.vtb td{padding:6px 8px;border-bottom:1px solid var(--line)}
+.vtl{position:relative;height:96px}
+.vtl-line{position:absolute;left:3%;right:3%;top:56px;height:3px;background:var(--ink)}
+.vtl span{position:absolute;top:30px;display:grid;font-weight:700;font-size:14px}
+.vtl span::after{content:"";position:absolute;left:10px;top:22px;width:12px;height:12px;border-radius:50%;background:var(--omr)}
+.vtl span i{position:absolute;top:44px;white-space:nowrap;font-style:normal;font-weight:400;font-size:12px;color:var(--muted)}
+.vtl-arc{position:absolute;top:0;height:22px;border:2px solid var(--omr);border-bottom:0;border-radius:12px 12px 0 0;font-style:normal;font-size:11.5px;color:var(--omr);text-align:center;line-height:18px;white-space:nowrap}
+.vgrules{margin:0;padding-left:20px;display:grid;gap:4px;font-size:14.5px}
+.vgnav{justify-content:space-between}
+.sech{margin:8px 0 0}
 </style>
 <header class="top"><div class="inner">
   <div class="brand"><h1>TOEIC <span>900</span> 데일리</h1><small id="todayLbl" class="mono"></small></div>
   <nav role="tablist">
     <button role="tab" data-v="home" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>오늘</span></button>
-    <button role="tab" data-v="notes" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h10"/></svg><span>노트</span></button>
+    <button role="tab" data-v="notes" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h10"/></svg><span>문법</span></button>
     <button role="tab" data-v="voca" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="14" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v12"/></svg><span>단어</span></button>
     <button role="tab" data-v="stats" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-6"/></svg><span>분석</span></button>
     <button role="tab" data-v="mock" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7"/><path d="M12 9v4l3 2M10 3h4"/></svg><span>실전</span></button>
@@ -397,7 +438,7 @@ const today=new Date();today.setHours(0,0,0,0);
 const TODAY=iso(today);
 const L="ABCD";
 function blankState(){return {v:2,updatedAt:0,created:Date.now(),exam:"2026-12-27",start:TODAY,qs:{},log:[],days:{},unk:[],wpos:0,wd:{},
- settings:{size:15,slot:"auto",speed:"auto",lc:false},plan:null,adapt:[],mocks:[],scores:[],cur:null,health:null,migrated:false,vq:{},vlog:[],myw:[],drl:[],gs:{vb:[0,0],ps:[0,0]}}}
+ settings:{size:15,slot:"auto",speed:"auto",lc:false},plan:null,adapt:[],mocks:[],scores:[],cur:null,health:null,migrated:false,vq:{},vlog:[],myw:[],drl:[],gs:{vb:[0,0],ps:[0,0]},vgs:{}}}
 function readLocal(k){try{const v=localStorage.getItem(k);return v?JSON.parse(v):null}catch(e){return null}}
 let S=blankState();
 let LOCAL_OK=true;
@@ -639,7 +680,7 @@ const UNITS=[
  exam:"보기가 시제만 다르면 문장 속 시간 표현에 동그라미 → 표의 짝으로 바로 고른다.",
  trap:["when/if 절 안에 will 고르기","yesterday와 현재완료 같이 쓰기"],fix:[]},
 {id:"u5",g:1,n:"명사",
- sec:[{h:"명사 접미사 (노트 + 추가)",rows:[["-tion -sion -ment -ence/-ance -ness -ty -ship","사물·개념","installation, approval"],["-er -or -ee -ant -ist","사람","employee, applicant, consultant"],["함정: -al로 끝나는 명사","approval, proposal, arrival, renewal, rental","written approval"],["함정: -ive로 끝나는 명사","representative, initiative, alternative, objective","a sales representative"]]},
+ sec:[{h:"관사 a / an / the",rows:[["a / an","셀 수 있는 단수 명사를 처음 말할 때. an은 모음 '소리' 앞","an hour, an honest man, a university"],["the","이미 아는 것 · 하나뿐인 것 · 최상급·서수 앞","the CEO, the first, the best"],["관사를 못 쓰는 경우","불가산명사·복수명사 앞에 a/an X","information (O) / an information (X)"],["관사 뒤 빈칸","a/the + ____ + of → 명사 / a/the + ____ + 명사 → 형용사","the approval of / a reliable supplier"]]},{h:"명사 접미사 (노트 + 추가)",rows:[["-tion -sion -ment -ence/-ance -ness -ty -ship","사물·개념","installation, approval"],["-er -or -ee -ant -ist","사람","employee, applicant, consultant"],["함정: -al로 끝나는 명사","approval, proposal, arrival, renewal, rental","written approval"],["함정: -ive로 끝나는 명사","representative, initiative, alternative, objective","a sales representative"]]},
   {h:"명사 자리",rows:[["주어 S","동사 앞","Installation will begin."],["목적어 O","타동사 뒤","review the proposal"],["보어 C","be 뒤 (사람·직책)","She is the new representative."],["전치사 뒤","전치사의 목적어","for more information"],["관사·소유격·형용사 뒤","a / the / their / written + ____","the ____ of"]]},
   {h:"가산 vs 불가산",rows:[["가산명사","단수면 a/an 필수, 복수면 -s/-es","a discount / many complaints"],["가산 예 (노트)","employee, discount, refund, price, account, requirement, month",""],["불가산명사","a/an도 -s도 못 붙음. 단수동사","information was / equipment is"],["불가산 예 (노트+추가)","access, information, knowledge, attendance, advice, housing, equipment, furniture, merchandise, baggage",""]]},
   {h:"동사와 모양이 같은 명사 (노트)",rows:[["love, work, help, account, fire, oil, visit, review, change, access, request, impact, feature, offer, increase, decrease, place","자리로 판단: 관사·형용사 뒤면 명사","an increase in sales / a request for"]]}],
@@ -681,8 +722,8 @@ const UNITS=[
  exam:"빈칸 뒤가 주어+동사 → 접속사 / 명사(구)만 → 전치사 / 쉼표 뒤 단독 연결어 → 접속부사.",
  trap:["Despite + 주어+동사 → 오답","however를 접속사처럼 두 절 사이에 넣기","neither ~ or (X) → neither ~ nor"],
  fix:[["therefore = 그러므로(so) / however = 그렇지만(but)","뜻은 맞지만 품사가 다르다. so·but은 접속사라 두 문장을 이을 수 있고, therefore·however는 접속부사라 못 잇는다."]]},
-{id:"u11",g:2,n:"명사절",
- sec:[{h:"명사절 = 문장이 통째로 명사 자리(S·O·C)에 들어간 것 (노트)",rows:[["주어 자리","What he said is true.",""],["목적어 자리","I know that she is busy.",""],["보어 자리","The problem is that we are late.",""]]},
+{id:"u11",g:2,n:"명사절·의문사",
+ sec:[{h:"간접의문문 (의문사가 명사절을 이끌 때)",rows:[["어순: 의문사 + 주어 + 동사","직접: Where is the station? → 간접: where the station is","Could you tell me where the station is?"],["의문사 뜻","who 누가 · what 무엇 · when 언제 · where 어디 · why 왜 · how 어떻게","how we can reduce costs"]]},{h:"명사절 = 문장이 통째로 명사 자리(S·O·C)에 들어간 것 (노트)",rows:[["주어 자리","What he said is true.",""],["목적어 자리","I know that she is busy.",""],["보어 자리","The problem is that we are late.",""]]},
   {h:"명사절 접속사",rows:[["that","~라는 것. 뒤 완전한 문장","said that the shipment would arrive"],["if / whether","~인지. 뒤 완전. if는 주어 자리·전치사 뒤·to V 앞 불가","decide whether to hire"],["how / why / when / where","뒤 완전한 문장","how we can reduce costs"],["who / what / which / whom","뒤 불완전 (주어·목적어 빠짐)","What the client wants is ..."],["whose + 명사","뒤에 반드시 명사가 붙음","whose idea it was"]]}],
  exam:"뒤 문장이 완전하면 that/whether/how 계열, 주어나 목적어가 빠져 있으면 what/who.",
  trap:["what vs that: 뒤가 완전하면 that, 불완전하면 what","if to V (X) → whether to V"],
@@ -710,16 +751,23 @@ const UNITS=[
 {id:"u16",g:4,n:"가정법",
  sec:[{h:"공식",rows:[["Should + 주어 + V, 명령문","혹시 ~하면 (토익 최다)","Should you have questions, call us."],["If + 과거, would + V","현재 반대",""],["If + had p.p., would have p.p.","과거 반대",""],["Had + 주어 + p.p.","If 생략 도치",""]]}],
  exam:"주절에 would have p.p. → Had / 빈칸 뒤 동사원형 + 명령문 → Should.",trap:["If 자리에 Had·Should 구분"],fix:[]},
-{id:"u17",g:5,n:"병치·도치",
+{id:"u17",g:5,n:"병치·도치·강조",
  sec:[{h:"병치 = and·or·but 앞뒤는 같은 모양",rows:[["등위접속사 앞뒤 품사·형태 일치","명사-명사, 형용사-형용사, 동사원형-동사원형","fast and reliable"],["상관접속사도 A·B 형태 일치","both A and B / not only A but also B / either A or B","both quickly and accurately"],["비교 대상 일치","than 뒤에 that of / those of로 같은 대상 비교","higher than that of last year"]]},
+  {h:"강조",rows:[["It is/was + 강조할 말 + that/who","그건 바로 ~이다 (사람이면 who도 가능)","It was Ms. Kim who designed the logo."],["do/does/did + 동사원형","정말 ~하다","We did receive your e-mail."],["재귀대명사 강조","직접, 스스로","The CEO herself answered the call."]]},
   {h:"도치 = 강조어가 맨 앞에 오면 어순이 바뀜",rows:[["부정어가 맨 앞 → 조동사 + 주어","Never / Rarely / Hardly / Seldom","Rarely does the office close early."],["Only + 부사(구·절)가 맨 앞 → 조동사 + 주어","Only after ~ did/was/can + 주어","Only after the meeting did he call."],["보어가 맨 앞 → be동사 + 주어","Attached / Enclosed / Included is(are) + 주어","Enclosed is a copy of the invoice."],["So / Neither + 조동사 + 주어","나도 그렇다 / 나도 아니다","So does Ms. Kim."]]}],
  exam:"빈칸 앞뒤에 and·or·but이 있으면 반대편 단어의 품사·형태를 그대로 따른다. 문장 맨 앞이 Never·Rarely·Only·Enclosed면 뒤 어순(조동사·be + 주어)을 확인한다.",
  trap:["and 뒤를 앞과 다른 품사로 고르기","Enclosed is/are는 뒤에 오는 진짜 주어에 수 일치","도치 문장에서 주어 수(단수/복수)로 does/do, was/were 결정"],fix:[]}
 ];
 
+UNITS.push({id:"u18",g:1,n:"조동사",
+ sec:[{h:"조동사 기본",rows:[["조동사 + 동사원형","will · can · may · must · should 뒤는 무조건 원형 (to X, -s X)","must wear / should change"],["대신 쓰는 말","have to = must · be able to = can · be going to = will","has to submit"],["조동사 + have p.p.","should have p.p. ~했어야 했는데 / must have p.p. ~했음이 틀림없다","should have called"]]},
+  {h:"당위성 that절 (토익 빈출)",rows:[["요구·제안·주장 동사 + that S (should) 동사원형","insist · recommend · suggest · request · require · ask · demand","insisted that the report be submitted"],["필수·중요 형용사 + that S (should) 동사원형","essential · important · necessary · imperative","It is essential that every employee complete ~"],["should가 빠져도 동사원형 그대로","주어가 단수여도 -s 안 붙임, 수동이면 be p.p.","that he attend (attends X)"]]}],
+ exam:"조동사 뒤 빈칸 → 동사원형. that절인데 주어 뒤 동사가 원형이면 앞에 insist·recommend·essential이 있는지 확인(당위성 should 생략).",
+ trap:["당위성 that절에 -s 붙은 동사나 과거형 고르기","수동이 필요한데 원형 동사만 고르기 (be submitted)","have to의 주어 수 일치 (He has to)"],fix:[]});
+
 /* RC 기본서 Section 순서로 정렬 (단원 id는 유지) */
-const RC_ORDER=["u0","u1","u2","u3","u4","u16","u14","u5","u6","u7","u8","u9","u10","u12","u11","u13","u17","u15"];
-const RC_G={u0:0,u1:0,u2:1,u3:1,u4:1,u16:1,u14:2,u5:3,u6:3,u7:3,u8:3,u9:3,u10:4,u12:4,u11:4,u13:5,u17:5,u15:6};
+const RC_ORDER=["u0","u1","u2","u3","u4","u18","u16","u14","u5","u6","u7","u8","u9","u10","u12","u11","u13","u17","u15"];
+const RC_G={u0:0,u1:0,u2:1,u3:1,u4:1,u18:1,u16:1,u14:2,u5:3,u6:3,u7:3,u8:3,u9:3,u10:4,u12:4,u11:4,u13:5,u17:5,u15:6};
 UNITS.sort((a,b)=>RC_ORDER.indexOf(a.id)-RC_ORDER.indexOf(b.id));
 UNITS.forEach(u=>{u.g=RC_G[u.id]});
 
@@ -793,7 +841,15 @@ const NEWQ=[
 {id:"n17-3",u:"u17",r:"M",s:"The manager spoke both clearly and ____.",c:["confident","confidence","confidently","confide"],a:2,e:"both A and B: clearly(부사)와 같은 부사."},
 {id:"n17-4",u:"u17",r:"V",s:"Rarely ____ the factory stop production during the holidays.",c:["do","does","is","has"],a:1,e:"부정어 Rarely 문두 → 조동사 + 주어 도치. 주어 the factory 단수 + 뒤 동사원형 stop → does."},
 {id:"n17-5",u:"u17",r:"C",s:"____ is a copy of the revised contract.",c:["Enclose","Enclosing","Enclosed","Enclosure"],a:2,e:"보어 도치: Enclosed is + 주어 (= A copy ~ is enclosed)."},
-{id:"n17-6",u:"u17",r:"V",s:"Only after the inspection was finished ____ the workers allowed to enter.",c:["was","were","did","had"],a:1,e:"Only after ~ 문두 → 도치. 주어 the workers 복수 + 수동(allowed) → were."}
+{id:"n17-6",u:"u17",r:"V",s:"Only after the inspection was finished ____ the workers allowed to enter.",c:["was","were","did","had"],a:1,e:"Only after ~ 문두 → 도치. 주어 the workers 복수 + 수동(allowed) → were."},
+{id:"n17-7",u:"u17",r:"J",s:"It was Ms. Kim ____ designed the new company logo.",c:["who","which","what","whose"],a:0,e:"It was + 사람 + who/that ~ 강조 구문. 강조되는 말이 사람 → who."},
+{id:"n11-9",u:"u11",r:"J",s:"Could you tell me where ____?",c:["the station is","is the station","the station","does the station"],a:0,e:"간접의문문 어순: 의문사 + 주어 + 동사 → where the station is."},
+{id:"n18-1",u:"u18",r:"V",s:"The manager insisted that the report ____ by Friday.",c:["submit","be submitted","was submitted","is submitted"],a:1,e:"insist that S (should) 동사원형. 보고서는 제출'되는' 것 → be submitted."},
+{id:"n18-2",u:"u18",r:"V",s:"It is essential that every employee ____ the safety training.",c:["completes","complete","completed","will complete"],a:1,e:"essential that S (should) 동사원형 → 주어가 단수여도 complete."},
+{id:"n18-3",u:"u18",r:"V",s:"The director recommended that the meeting ____ postponed.",c:["is","be","was","being"],a:1,e:"recommend that S (should) 동사원형 → be postponed."},
+{id:"n18-4",u:"u18",r:"V",s:"Visitors ____ wear a badge at all times while in the factory.",c:["must","should be","has to","having to"],a:0,e:"조동사 must + 동사원형 wear. has to는 주어 복수와 안 맞음."},
+{id:"n18-5",u:"u18",r:"V",s:"Customers who wish to return an item ____ present the original receipt.",c:["must","may be","are","having"],a:0,e:"뒤에 동사원형 present → 조동사 must."},
+{id:"n18-6",u:"u18",r:"V",s:"We ____ to finish the project before the deadline.",c:["have","must","should","can"],a:0,e:"뒤에 to V → have to (= must). 조동사 뒤에는 to가 오지 않음."},
 ];
 /* ===== 단어장: 토익 빈출 주제 30일 구성 (자체 제작) =====
    항목: [단어, 품사, 뜻, 출제포인트, 예문, 예문 해석, 유의어] */
@@ -1581,6 +1637,142 @@ g39:"S: Employees/n | V: should/x ____/v | O: their/r passwords/n | M: every/a t
 g40:"S: The/t ____/n of/p new/a employees/n | V: will/x begin/v | M: on/p Monday/n"
 };
 GQ.forEach(q=>{q.k=GK[q.id]});
+/* ===== 비주얼 그래머: 문법 전체를 한 장 지도로 (자체 제작) ===== */
+const VG_BR=[
+ {id:"b0",n:"문장 뼈대",c:"#1b2333"},
+ {id:"b1",n:"동사",c:"#cf2f62"},
+ {id:"b2",n:"준동사",c:"#d9822b"},
+ {id:"b3",n:"명사 가족",c:"#3d63b8"},
+ {id:"b4",n:"꾸미는 말",c:"#6a52c2"},
+ {id:"b5",n:"연결하는 말",c:"#1d8456"},
+ {id:"b6",n:"특수 구문",c:"#0f7c8c"}
+];
+/* 그림 조각 */
+const B=(r,t,s)=>`<span class="vb r${r}"><b>${t}</b>${s?`<i>${s}</i>`:""}</span>`;
+const AR=`<span class="va">→</span>`,PL=`<span class="va">+</span>`;
+const ROW=(l,x)=>`<div class="vrw">${l?`<span class="vrl">${l}</span>`:""}<span class="vrx">${x}</span></div>`;
+const VG_NODES=[
+{id:"n_svcom",br:"b0",n:"문장 5요소",u:"u0",
+ vis:ROW("",B("S","주어","누가")+B("V","동사","한다")+B("O","목적어","무엇을")+B("C","보어","어떤 상태")+B("M","수식어","언제·어디서·어떻게"))+ROW("품사",B("S","명사")+B("V","동사")+B("O","명사")+B("C","형용사")+B("M","부사"))+`<p class="vcap">명동 명형부 — 명동에서 명품 산 형은 부자</p>`,
+ rules:["S 주어 = 누가 → 명사 자리","V 동사 = 한다 → 문장마다 꼭 1개","O 목적어 = 무엇을 → 타동사 뒤 명사","C 보어 = 어떤 상태 → be·seem 뒤, make/keep/find O 뒤 형용사","M 수식어 = 빼도 문장이 성립하는 꾸밈 → 부사·전명구"],
+ toeic:["빈칸이 보이면 동사부터 동그라미","빈칸을 지워도 문장이 완전하면 M(부사) 자리"],
+ ex:{k:"S: The/t manager/n | V: approved/v | O: the/t budget/n | M: yesterday/d",ko:"관리자가 어제 예산을 승인했다."}},
+{id:"n_forms",br:"b0",n:"문장 5형식",u:"u0",
+ vis:ROW("1형식",B("S","S")+B("V","V"))+ROW("2형식",B("S","S")+B("V","V")+B("C","C"))+ROW("3형식",B("S","S")+B("V","V")+B("O","O"))+ROW("4형식",B("S","S")+B("V","V")+B("O","O","사람")+B("O","O","물건"))+ROW("5형식",B("S","S")+B("V","V")+B("O","O")+B("C","C")),
+ rules:["1형식 S V: 자동사 (Prices rose.)","2형식 S V C: be·become·seem·remain + 형용사/명사","3형식 S V O: 타동사 + 목적어","4형식 S V O O: give·send·offer + 사람 + 물건","5형식 S V O C: make·keep·find·consider + O + 형용사"],
+ toeic:["2·5형식 보어 자리는 형용사 (부사 X)","4형식 수동: be given/offered + 명사"],
+ ex:{k:"S: The/t staff/n | V: found/v | O: the/t training/n | C: useful/a",ko:"직원들은 그 교육이 유용하다고 생각했다. (5형식)"}},
+{id:"n_vt",br:"b0",n:"자동사·타동사",u:"u1",
+ vis:ROW("자동사",B("V","arrive")+AR+B("M","at","전치사")+B("M","the hotel"))+ROW("타동사",B("V","reach")+AR+B("O","the hotel","바로 목적어")),
+ rules:["자동사: 목적어를 바로 못 받음 → 전치사 필요 (arrive at, respond to, wait for)","타동사: 목적어를 바로 받음 → 전치사 붙이면 오답 (discuss, reach, attend)","자동사는 수동태 불가 (happen, occur, rise)"],
+ toeic:["discuss about / reach at → 오답","rise(자동사) ↔ raise(타동사)"],
+ ex:{k:"S: Prices/n | V: rose/v | M: sharply/d",ko:"가격이 급격히 올랐다. (자동사 rise)"}},
+{id:"n_agree",br:"b1",n:"수 일치",u:"u2",
+ vis:ROW("",B("S","The list","주어 단수")+`<span class="vb vx"><b>of suppliers</b><i>지운다</i></span>`+B("V","is","단수 동사")),
+ rules:["주어와 동사 사이 수식어(of구·관계절)는 지우고 본다","each · every · one of → 단수 동사","a number of + 복수 → 복수 / the number of → 단수","관계절 동사는 앞 명사(선행사)에 맞춘다"],
+ toeic:["바로 앞 명사에 동사를 맞추는 실수 주의"],
+ ex:{k:"S: The/t list/n of/p approved/a suppliers/n | V: is/x updated/v | M: every/a month/n",ko:"승인된 공급업체 목록은 매달 갱신된다."}},
+{id:"n_tense",br:"b1",n:"시제",u:"u4",
+ vis:`<div class="vtl"><div class="vtl-line"></div><span style="left:4%">과거<i>did</i></span><span style="left:44%">현재<i>do</i></span><span style="left:82%">미래<i>will do</i></span><em class="vtl-arc" style="left:6%;width:40%">현재완료 have p.p.</em><em class="vtl-arc" style="left:48%;width:36%">미래완료</em></div>`+ROW("단서",`<span class="vb"><b>yesterday · ago</b><i>과거</i></span><span class="vb"><b>since · for</b><i>현재완료</i></span><span class="vb"><b>next · soon</b><i>미래</i></span><span class="vb"><b>by + 미래</b><i>미래완료</i></span>`),
+ rules:["과거: yesterday · ago · last ~","현재완료 have p.p.: since · for + 기간 · recently","미래 will: next · soon · upcoming","미래완료: by + 미래 시점","when · if 시간·조건절 안에서는 미래 대신 현재"],
+ toeic:["보기가 시제만 다르면 시간 단서에 동그라미"],
+ ex:{k:"S: Sales/n | V: have/x increased/v | M: steadily/d | M: since/p March/n",ko:"3월 이후 판매가 꾸준히 늘었다. (since → 현재완료)"}},
+{id:"n_voice",br:"b1",n:"태 (능동·수동)",u:"u3",
+ vis:ROW("능동",B("S","Staff","하는 쪽")+B("V","cleaned")+B("O","the room"))+ROW("수동",B("S","The room","당하는 쪽")+B("V","was cleaned","be + p.p.")+B("M","by staff")),
+ rules:["능동: 주어가 동작을 함 → 뒤에 목적어","수동: 주어가 동작을 당함 → be + p.p. (+ by)","4형식 수동 be given + 명사 / 5형식 수동 be asked to V"],
+ toeic:["빈칸 뒤에 목적어(명사)가 없으면 수동 의심","자동사(happen, arrive)는 수동 X"],
+ ex:{k:"S: Interviews/n | V: will/x be/x held/v | M: in/p Room/n 3/u",ko:"면접은 3번 방에서 열린다. (수동)"}},
+{id:"n_modal",br:"b1",n:"조동사",u:"u18",
+ vis:ROW("기본",B("V","must","조동사")+PL+B("V","wear","동사원형"))+ROW("당위성",B("V","insist")+`<span class="vb"><b>that</b></span>`+B("S","S")+`<span class="vb vx"><b>(should)</b><i>생략 가능</i></span>`+B("V","동사원형")),
+ rules:["조동사(will·can·may·must·should) + 동사원형","have to = must · be able to = can","insist·recommend·suggest·require·essential + that S (should) 동사원형","should have p.p. = ~했어야 했는데"],
+ toeic:["that절인데 주어 뒤 동사가 원형이면 당위성 should 생략","수동이면 be p.p. (that the report be submitted)"],
+ ex:{k:"S: All/a employees/n | V: must/x wear/v | O: name/n tags/n | M: in/p the/t factory/n",ko:"모든 직원은 공장에서 이름표를 달아야 한다."}},
+{id:"n_mood",br:"b1",n:"가정법",u:"u16",
+ vis:`<table class="vtb"><tr><th>지금 사실과 반대</th><td>If S <b>과거</b>, S <b>would V</b></td></tr><tr><th>과거 사실과 반대</th><td>If S <b>had p.p.</b>, S <b>would have p.p.</b></td></tr><tr><th>혹시 ~하면</th><td><b>Should</b> S V ~, 명령문</td></tr><tr><th>If 생략</th><td><b>Had</b> S p.p. = If S had p.p.</td></tr></table>`,
+ rules:["가정법 과거: If + 과거, would + V → 지금은 아님","가정법 과거완료: If + had p.p., would have p.p. → 그때는 아니었음","Should + 주어 + 동사원형 = 혹시 ~하면 (토익 최다)"],
+ toeic:["주절에 would have p.p.가 보이면 빈칸은 Had","빈칸 뒤 동사원형 + 명령문 → Should"],
+ ex:{k:"M: If/c we/r had/v more/a staff/n | S: we/r | V: could/x finish/v | O: the/t project/n | M: sooner/d",ko:"직원이 더 있다면 프로젝트를 더 빨리 끝낼 텐데. (가정법 과거)"}},
+{id:"n_inf",br:"b2",n:"to부정사",u:"u14",
+ vis:ROW("",B("V","to + 동사원형")+AR+B("O","명사","~하는 것")+B("C","형용사","~할")+B("M","부사","~하기 위해")),
+ rules:["명사 역할: want · plan · decide · hope + to V (~하는 것)","형용사 역할: the right to apply (~할)","부사 역할: To apply, ~ / in order to V (~하기 위해)","be expected / required / able to V"],
+ toeic:["to V는 동사 자리에 못 옴","목적 '~하기 위해' 빈칸 → (In order) to"],
+ ex:{k:"S: We/r | V: decided/v | O: to/i postpone/v the/t event/n",ko:"우리는 행사를 연기하기로 결정했다."}},
+{id:"n_ger",br:"b2",n:"동명사",u:"u14",
+ vis:ROW("",B("V","동사 + ing")+AR+B("O","명사 역할","~하는 것"))+ROW("자리",B("S","주어")+B("O","목적어")+B("M","전치사 뒤")),
+ rules:["V-ing = ~하는 것 (명사처럼 주어·목적어 자리)","전치사 뒤에는 동명사 (look forward to V-ing)","avoid · consider · finish · postpone · suggest + V-ing"],
+ toeic:["look forward to / be committed to 뒤 → V-ing","전치사 뒤 빈칸에 동사원형 고르면 오답"],
+ ex:{k:"S: Reviewing/g the/t data/n | V: took/v | O: three/u hours/n",ko:"자료를 검토하는 데 세 시간이 걸렸다."}},
+{id:"n_part",br:"b2",n:"분사",u:"u14",
+ vis:ROW("능동",B("C","-ing","~하는")+AR+`<span class="vb"><b>a growing market</b></span>`)+ROW("수동",B("C","-ed","~된")+AR+`<span class="vb"><b>attached files</b></span>`)+ROW("감정",B("C","사물 -ing","interesting")+B("C","사람 -ed","interested")),
+ rules:["분사 = 형용사 역할 (명사를 꾸밈)","명사가 하면 -ing, 당하면 -ed","감정: 사물은 -ing, 사람은 -ed","분사구문: 문장 앞 -ing / p.p. ~, 주절"],
+ toeic:["attached / enclosed / qualified처럼 '~된'은 -ed"],
+ ex:{k:"S: The/t report/n prepared/z by/p Mr./n Lee/n | V: contains/v | O: useful/a suggestions/n",ko:"이 씨가 작성한 보고서에는 유용한 제안이 들어 있다."}},
+{id:"n_noun",br:"b3",n:"명사",u:"u5",
+ vis:ROW("자리",B("S","주어")+B("O","목적어")+B("C","보어")+B("M","전치사 뒤"))+ROW("꼬리",`<span class="vb"><b>-tion -ment -ance -ness -ity</b></span>`+`<span class="vb"><b>-er -or -ee -ant</b><i>사람</i></span>`),
+ rules:["자리: 주어 · 목적어 · 보어 · 전치사 뒤 · a/the/소유격/형용사 뒤","꼬리: -tion -ment -ance -ness -ity / 사람 -er -or -ee -ant","가산명사: a 또는 -s / 불가산명사(information, equipment): 둘 다 X"],
+ toeic:["-al(approval) · -ive(representative)도 명사","사람(applicant) vs 개념(application) 의미 구분"],
+ ex:{k:"S: The/t installation/n of/p the/t software/n | V: will/x begin/v | M: on/p Monday/n",ko:"소프트웨어 설치는 월요일에 시작된다."}},
+{id:"n_art",br:"b3",n:"관사",u:"u5",
+ vis:ROW("",B("M","a / an / the","관사")+B("C","형용사","선택")+B("S","명사","필수"))+`<p class="vcap">관사 다음엔 언젠가 반드시 명사가 온다</p>`,
+ rules:["a / an: 셀 수 있는 단수 명사, 처음 말할 때 (an은 모음 '소리' 앞: an hour)","the: 이미 아는 것 · 하나뿐인 것 · 최상급 앞","불가산·복수 명사 앞에 a/an X"],
+ toeic:["a/the + ____ + of → 명사","a/the + ____ + 명사 → 형용사"],
+ ex:{k:"S: The/t new/a manager/n | V: is/v | C: an/t experienced/a engineer/n",ko:"새 관리자는 경험 많은 엔지니어다."}},
+{id:"n_pron",br:"b3",n:"대명사",u:"u6",
+ vis:`<table class="vtb"><tr><th>주격 (S)</th><td>he · they</td></tr><tr><th>소유격 (명사 앞)</th><td>his · their</td></tr><tr><th>목적격 (동사·전치사 뒤)</th><td>him · them</td></tr><tr><th>재귀 (주어 자신·혼자)</th><td>himself · themselves</td></tr></table>`,
+ rules:["빈칸 뒤 명사 → 소유격 / 동사·전치사 뒤 → 목적격 / 동사 앞 → 주격","by oneself = 혼자서","one · another · the other · others 구분","those who = ~하는 사람들"],
+ toeic:["by him (X) → by himself"],
+ ex:{k:"S: Ms./n Lee/n and/c her/r assistant/n | V: will/x visit/v | O: the/t client/n",ko:"이 씨와 그녀의 비서가 고객을 방문할 것이다."}},
+{id:"n_adj",br:"b4",n:"형용사",u:"u7",
+ vis:ROW("",B("C","형용사")+AR+B("S","명사만 꾸밈"))+ROW("자리",B("M","a ___ 명사")+B("C","be ___")+B("C","make O ___")),
+ rules:["명사 앞 · be/seem/become 뒤 · make/keep/find + O 뒤","꼬리: -able -ful -ous -less -ive -al -ic","-ly 형용사 함정: costly, timely, friendly, likely"],
+ toeic:["5형식 보어 자리에 부사 고르면 오답"],
+ ex:{k:"S: The/t hotel/n | V: offers/v | O: comfortable/a rooms/n",ko:"그 호텔은 편안한 객실을 제공한다."}},
+{id:"n_adv",br:"b4",n:"부사",u:"u8",
+ vis:ROW("",B("M","부사")+AR+B("V","동사")+B("C","형용사")+B("M","부사")+`<span class="vb"><b>문장 전체</b></span>`)+`<p class="vcap">명사만 빼고 다 꾸민다 · 지워도 문장이 멀쩡하면 부사</p>`,
+ rules:["자리: 문장 끝 · 동사 앞뒤 · be와 p.p. 사이 · 형용사 앞","꼬리: 형용사 + ly","hard 열심히 / hardly 거의 ~않다 · high / highly"],
+ toeic:["비교급 앞 강조는 much · even · far (very X)"],
+ ex:{k:"S: The/t report/n | V: was/x carefully/d/M prepared/v",ko:"보고서는 꼼꼼하게 작성되었다."}},
+{id:"n_comp",br:"b4",n:"비교",u:"u13",
+ vis:ROW("A = B",`<span class="vb"><b>as + 원급 + as</b></span>`)+ROW("A > B",`<span class="vb"><b>-er / more ~ than</b></span>`)+ROW("A가 최고",`<span class="vb"><b>the -est / most ~ of·in</b></span>`),
+ rules:["원급: as + 원급 + as","비교급: -er / more ~ than (강조 much · even · far)","최상급: the -est / most ~ of / in","the 비교급, the 비교급 = ~할수록 더 ~하다"],
+ toeic:["than → 비교급 / the ~ of → 최상급 / as ~ as → 원급"],
+ ex:{k:"S: The/t new/a warehouse/n | V: is/v | C: much/d larger/a | M: than/c the/t old/a one/r",ko:"새 창고는 예전 창고보다 훨씬 크다."}},
+{id:"n_prep",br:"b5",n:"전치사",u:"u9",
+ vis:ROW("",B("M","전치사")+PL+B("O","명사")+`<span class="va">=</span>`+B("M","전명구","수식어"))+ROW("시간",`<span class="vb"><b>at</b><i>시각</i></span><span class="vb"><b>on</b><i>날짜·요일</i></span><span class="vb"><b>in</b><i>월·연도</i></span>`),
+ rules:["전치사 + 명사 = 전명구 → 문장에서 수식어(M)","at 시각 / on 날짜 / in 월·계절·연도","by 완료 기한 / until 계속 / for 숫자 기간 / during 사건 / within 이내"],
+ toeic:["전치사 뒤 빈칸 → 명사·동명사","뒤에 주어+동사가 있으면 전치사는 오답"],
+ ex:{k:"S: The/t store/n | V: opens/v | M: at/p 9/u A.M./n | M: on/p weekdays/n",ko:"그 가게는 평일 오전 9시에 문을 연다."}},
+{id:"n_conj",br:"b5",n:"접속사",u:"u10",
+ vis:ROW("등위",B("M","절")+`<span class="vb"><b>and · but · or</b></span>`+B("M","절"))+ROW("부사절",`<span class="vb"><b>Although</b></span>`+B("S","S")+B("V","V")+`<span class="va">,</span>`+B("S","주절"))+ROW("전치사",`<span class="vb"><b>Despite</b></span>`+B("O","명사")+`<span class="va">,</span>`+B("S","주절")),
+ rules:["등위: and · but · or · so (같은 모양끼리 연결)","상관: both A and B / either A or B / not only A but also B","부사절: although · because · when · if · once · unless + 주어 + 동사","같은 뜻 전치사: despite · because of · during + 명사"],
+ toeic:["빈칸 뒤 절 → 접속사 / 명사만 → 전치사","however · therefore는 두 문장을 직접 못 이음"],
+ ex:{k:"M: Although/c the/t price/n is/v high/a | S: the/t product/n | V: sells/v | M: well/d",ko:"가격은 높지만 그 제품은 잘 팔린다."}},
+{id:"n_ncl",br:"b5",n:"명사절·의문사",u:"u11",
+ vis:ROW("",`<span class="vb rS"><b>that / what / whether + 문장</b><i>통째로 명사</i></span>`+AR+B("S","S")+B("O","O")+B("C","C"))+ROW("간접의문문",`<span class="vb"><b>where</b></span>`+B("S","the station")+B("V","is")),
+ rules:["명사절 = 문장이 통째로 주어·목적어·보어 자리에","that · whether · if + 완전한 문장 / what · who + 불완전한 문장","간접의문문 어순: 의문사 + 주어 + 동사"],
+ toeic:["뒤가 완전하면 that, 빠진 게 있으면 what","if + to V (X) → whether to V"],
+ ex:{k:"S: We/r | V: discussed/v | O: how/c we/r could/x reduce/v costs/n",ko:"우리는 비용을 줄일 방법을 논의했다."}},
+{id:"n_rel",br:"b5",n:"관계사",u:"u12",
+ vis:ROW("",B("S","the engineer","선행사")+`<span class="va">←</span>`+`<span class="vb rM"><b>who designed the part</b><i>꾸미는 절</i></span>`)+ROW("고르기",`<span class="vb"><b>who/which + 동사</b></span><span class="vb"><b>whose + 명사</b></span><span class="vb"><b>where + 완전</b></span>`),
+ rules:["관계대명사 = 앞 명사를 꾸미는 절 (형용사 역할)","주격 who/which + 동사 / 목적격 + 주어 + 동사 / whose + 명사","관계부사 where · when + 완전한 문장","콤마 뒤에는 that X"],
+ toeic:["선행사(사람/사물) + 빈칸 뒤 구조를 같이 본다"],
+ ex:{k:"S: The/t engineer/n | M: who/r designed/v the/t part/n | V: will/x attend/v | O: the/t conference/n",ko:"그 부품을 설계한 엔지니어가 학회에 참석한다."}},
+{id:"n_para",br:"b6",n:"병치",u:"u17",
+ vis:ROW("",B("C","형용사")+`<span class="vb"><b>and</b></span>`+B("C","형용사"))+ROW("",`<span class="vb"><b>both</b></span>`+B("M","부사")+`<span class="vb"><b>and</b></span>`+B("M","부사"))+`<p class="vcap">and · or · but 양쪽은 쌍둥이 (같은 품사·같은 형태)</p>`,
+ rules:["and · or · but 앞뒤는 같은 품사 · 같은 형태","상관접속사(both A and B 등)도 A와 B 형태 일치","비교 대상 일치: than that of / those of"],
+ toeic:["빈칸이 and 뒤면 and 앞 단어의 품사를 그대로"],
+ ex:{k:"S: The/t new/a software/n | V: is/v | C: fast/a and/c reliable/a",ko:"새 소프트웨어는 빠르고 믿을 만하다."}},
+{id:"n_inv",br:"b6",n:"도치",u:"u17",
+ vis:ROW("보통",B("S","S")+B("V","V"))+ROW("도치",`<span class="vb"><b>Never · Rarely · Only</b></span>`+B("V","조동사")+B("S","S")+B("V","동사"))+ROW("보어 도치",B("C","Enclosed")+B("V","is")+B("S","a copy")),
+ rules:["부정어(Never · Rarely · Hardly) 맨 앞 → 조동사 + 주어","Only + 부사구 맨 앞 → 도치","보어 맨 앞: Attached / Enclosed is + 주어","So / Neither + 조동사 + 주어"],
+ toeic:["도치 문장에서는 뒤의 진짜 주어로 수 일치"],
+ ex:{k:"C: Enclosed/a | V: is/v | S: a/t copy/n of/p the/t invoice/n",ko:"송장 사본을 동봉합니다. (보어 도치)"}},
+{id:"n_emph",br:"b6",n:"강조",u:"u17",
+ vis:ROW("",`<span class="vb"><b>It was</b></span>`+`<span class="vb rS"><b>강조할 말</b></span>`+`<span class="vb"><b>that / who</b></span>`+`<span class="vb"><b>나머지 문장</b></span>`)+ROW("동사 강조",`<span class="vb"><b>did</b></span>`+B("V","동사원형","정말 ~했다")),
+ rules:["It is/was + 강조할 말 + that ~ (그건 바로 ~이다), 사람이면 who도 가능","do / does / did + 동사원형 = 정말 ~하다","재귀대명사 강조: The CEO herself ~"],
+ toeic:["It was ____ that / who 구조가 보이면 강조 구문"],
+ ex:{k:"S: It/r | V: was/v | C: Ms./n Kim/n | M: who/r designed/v the/t logo/n",ko:"로고를 디자인한 사람은 바로 김 씨였다."}}
+];
 /* ===================== 문제 은행 ===================== */
 const BANK=[],LCB=[],RCB=[],BYID={},BROKEN=[];let EXTRA=0;
 const UID={};UNITS.forEach((u,i)=>{UID[u.id]=u;u.ix=i});
@@ -1615,7 +1807,7 @@ GQ.forEach(q=>addQ(Object.assign({},q),"g","주동목보수"));
 function normalize(r){
  const b=blankState();if(!r||typeof r!=="object")return b;
  const o=Object.assign(b,r);
- ["qs","days","wd","vq"].forEach(k=>{if(!o[k]||typeof o[k]!=="object"||Array.isArray(o[k]))o[k]={}});
+ ["qs","days","wd","vq","vgs"].forEach(k=>{if(!o[k]||typeof o[k]!=="object"||Array.isArray(o[k]))o[k]={}});
  ["log","unk","adapt","mocks","scores","vlog","myw","drl"].forEach(k=>{if(!Array.isArray(o[k]))o[k]=[]});
  o.settings=Object.assign(blankState().settings,o.settings||{});
  if(!o.gs||!Array.isArray(o.gs.vb)||!Array.isArray(o.gs.ps))o.gs={vb:[0,0],ps:[0,0]};
@@ -1712,6 +1904,7 @@ function mergeStates(a,b){
  Object.entries(O.vq).forEach(([id,v])=>{const w=m.vq[id];if(!w||(v.n||0)>(w.n||0))m.vq[id]=v});
  m.vlog=uni(O.vlog,m.vlog,e=>e.t+"|"+e.id+"|"+e.k).sort((x,y)=>x.t-y.t).slice(-800);
  m.myw=uni(O.myw,m.myw,e=>e.id);
+ Object.entries(O.vgs).forEach(([k,v])=>{if(!m.vgs[k])m.vgs[k]=v});
  m.drl=uni(O.drl,m.drl,e=>e.t+"|"+e.si+"|"+e.ci).sort((x,y)=>x.t-y.t).slice(-400);
  if((O.gs.vb[1]+O.gs.ps[1])>(m.gs.vb[1]+m.gs.ps[1]))m.gs=O.gs;
  m.updatedAt=Math.max(a.updatedAt||0,b.updatedAt||0);
@@ -1948,6 +2141,7 @@ function renderHome(){
  <div class="card"><div class="row" style="justify-content:space-between"><h2>프로그램이 바꾼 것</h2><button class="btn small ghost" data-go="stats">분석 보기</button></div>
   ${recent.length?`<ul class="alog">${recent.map(a=>`<li><span class="mono note">${a.d.slice(5).replace("-","/")}</span> ${esc(a.m)}</li>`).join("")}</ul>`:`<p class="empty">세션을 풀면 기록을 분석해서 다음 세션 구성을 스스로 바꿉니다. 바뀐 내용이 여기에 쌓여요.</p>`}
  </div>
+ <div class="card"><div class="row" style="justify-content:space-between"><h2>비주얼 그래머</h2><span class="note mono">${VG_NODES.filter(n=>S.vgs[n.id]).length}/${VG_NODES.length} 개념</span></div><p class="note" style="margin:0">문법 전체 지도에서 다음 개념: <b>${esc(vgNext().n)}</b></p><div class="row"><button class="btn" data-vg="${vgNext().id}">다음 개념 보기</button><button class="btn ghost" data-go="notes">전체 지도</button></div></div>
  <div class="card"><div class="row" style="justify-content:space-between"><h2>주·동·목·보·수</h2><span class="note mono">드릴 ${drillAcc(30)||"-"}% · 동사 찾기 ${S.gs.vb[1]?Math.round(S.gs.vb[0]/S.gs.vb[1]*100)+"%":"-"}</span></div>${mnemoHTML()}
   <div class="row"><button class="btn" id="goDrill">1분 드릴</button><button class="btn ghost" id="goGuided">단계별 풀이 10문제</button></div></div>
  <div class="card"><div class="row" style="justify-content:space-between"><h2>단어</h2><button class="btn small" data-go="voca">단어장 열기</button></div><p class="note" style="margin:0">DAY ${vCurrentDay()} 진행 중 · 외운 단어 ${VW.filter(o=>o.day>0&&vMastered(o.id)).length}/${VW.filter(o=>o.day>0).length} · 오늘 복습 ${vDue().length}개</p></div>
@@ -1964,6 +2158,7 @@ $("#v-home").addEventListener("change",e=>{
 });
 document.addEventListener("click",e=>{
  const g=e.target.closest("[data-go]");if(g){show(g.dataset.go);return}
+ const vgn=e.target.closest("[data-vg]");if(vgn){NOTE="vg:"+vgn.dataset.vg;if($("#v-notes").hidden)show("notes");else{renderNotes();window.scrollTo(0,0)}return}
  const un=e.target.closest("[data-unit]");if(un&&!e.target.closest("#v-run")){NOTE=un.dataset.unit;show("notes");return}
  const pr=e.target.closest("[data-practice]");if(pr){startRun({unit:pr.dataset.practice});return}
 });
@@ -2094,13 +2289,14 @@ function noteHTML(id,brief){
 }
 function renderNotes(){
  const A=$("#v-notes");
+ if(NOTE&&NOTE.startsWith("vg:")&&VGID[NOTE.slice(3)]){const id=NOTE.slice(3);if(!S.vgs[id]){S.vgs[id]=TODAY;save()}A.innerHTML=vgNodeHTML(id);return}
  if(NOTE&&UID[NOTE]){A.innerHTML=`<div class="row"><button class="btn small ghost" id="nBack">← 단원 목록</button></div>`+noteHTML(NOTE,false);return}
  const fixes=UNITS.reduce((a,u)=>a+u.fix.length,0);
- A.innerHTML=`<div class="card"><h2>공부의 메인: 문장 구조 S · V · C · O · M</h2><p class="note" style="margin:0">노트 순서 그대로 단원을 만들었습니다. 원래 노트와 다른 부분 ${fixes}곳은 각 단원의 '노트 수정 사항'에 표시했습니다.</p>
+ A.innerHTML=vgListHTML()+`<div class="card"><h2>공부의 메인: 문장 구조 S · V · C · O · M</h2><p class="note" style="margin:0">노트 순서 그대로 단원을 만들었습니다. 원래 노트와 다른 부분 ${fixes}곳은 각 단원의 '노트 수정 사항'에 표시했습니다.</p>
   ${mnemoHTML()}<div class="row"><button class="btn small" id="nDrill">1분 드릴</button><button class="btn small ghost" id="nGuided">단계별 풀이 10문제</button></div></div>`+posRulesAllHTML()+
- GROUPS.map((g,gi)=>`<div class="card"><div class="row" style="justify-content:space-between"><h2>${esc(g[0])}</h2><span class="note">${esc(g[1])}</span></div><div class="ulist">${UNITS.filter(u=>u.g===gi).map(u=>{const s=unitStat(u.id);return `<button class="urow" data-unit="${u.id}"><span><span class="mono note">${u.ix}</span> ${esc(u.n)}${u.fix.length?' <span class="fixtag">수정 '+u.fix.length+'</span>':""}</span>${chip(s.m)}<span class="note mono">${s.seen}/${s.total}</span></button>`}).join("")}</div></div>`).join("");
+ `<h2 class="sech">단원별 노트 (RC 기본서 순서)</h2>`+GROUPS.map((g,gi)=>`<div class="card"><div class="row" style="justify-content:space-between"><h2>${esc(g[0])}</h2><span class="note">${esc(g[1])}</span></div><div class="ulist">${UNITS.filter(u=>u.g===gi).map(u=>{const s=unitStat(u.id);return `<button class="urow" data-unit="${u.id}"><span><span class="mono note">${u.ix}</span> ${esc(u.n)}${u.fix.length?' <span class="fixtag">수정 '+u.fix.length+'</span>':""}</span>${chip(s.m)}<span class="note mono">${s.seen}/${s.total}</span></button>`}).join("")}</div></div>`).join("");
 }
-$("#v-notes").addEventListener("click",e=>{if(e.target.id==="nBack"){NOTE=null;renderNotes();window.scrollTo(0,0)}if(e.target.id==="nDrill")startRun({drillOnly:true});if(e.target.id==="nGuided")startRun({guided:true})});
+$("#v-notes").addEventListener("click",e=>{if(e.target.id==="nBack"||e.target.id==="vgBack"){NOTE=null;renderNotes();window.scrollTo(0,0)}if(e.target.id==="nDrill")startRun({drillOnly:true});if(e.target.id==="nGuided")startRun({guided:true})});
 
 /* ===================== 분석 ===================== */
 function renderStats(){
@@ -2237,7 +2433,7 @@ document.addEventListener("keydown",e=>{
  if(el){e.preventDefault();el.click()}
 });
 /* ===================== 단어별 품사·자리 분석 ===================== */
-const TAGKO={n:"명사",v:"동사",a:"형용사",d:"부사",p:"전치사",t:"관사",r:"대명사",c:"접속사",x:"조동사",g:"동명사",i:"to부정사",u:"숫자"};
+const TAGKO={n:"명사",v:"동사",a:"형용사",d:"부사",p:"전치사",t:"관사",r:"대명사",c:"접속사",x:"조동사",g:"동명사",i:"to부정사",u:"숫자",z:"분사"};
 const ROLEKO={S:"주어",V:"동사",O:"목적어",C:"보어",M:"수식어"};
 function parseK(k){
  return k.split(" | ").map(ch=>{const m=ch.match(/^([SVOCM]):\s*(.*)$/);
@@ -2331,6 +2527,54 @@ function analysisHTML(q){
  return h+`</details>`;
 }
 function posRulesAllHTML(){return `<div class="card"><h2>품사 꼬리표 사전</h2><p class="note" style="margin:0">단어 끝(꼬리)만 보고 품사를 알아내는 규칙. 문제를 풀면 보기마다 이 규칙으로 품사가 표시됩니다.</p><div class="prules">${["n","a","d","v"].map(ruleCardHTML).join("")}</div></div>`}
+/* ===================== 비주얼 그래머 화면 ===================== */
+const VGID={};VG_NODES.forEach((n,i)=>{VGID[n.id]=n;n.ix=i});
+const VGBR={};VG_BR.forEach(b=>VGBR[b.id]=b);
+function vgLevel(n){const s=unitStat(n.u);return lvl(s.m)}
+function vgNext(){return VG_NODES.find(n=>!S.vgs[n.id])||VG_NODES[0]}
+function vgMapSVG(){
+ const W=1260,H=1120,cx=630,cy=560,RH=200,R1=370,R2=490,bw=VG_BR.length,sec=360/bw;
+ let g="",lines="";
+ const FILL={lv0:"var(--card)",lv1:"var(--omr-soft)",lv2:"#fff3dc",lv3:"var(--good-soft)",lv4:"var(--good-soft)"};
+ const pt=(r,deg)=>[cx+r*Math.cos(deg*Math.PI/180),cy+r*Math.sin(deg*Math.PI/180)];
+ VG_BR.forEach((b,bi)=>{
+  const mid=-90+bi*sec,[hx,hy]=pt(RH,mid);
+  lines+=`<line x1="${cx}" y1="${cy}" x2="${hx.toFixed(1)}" y2="${hy.toFixed(1)}" stroke="${b.c}" stroke-width="4" opacity=".5"/>`;
+  const kids=VG_NODES.filter(n=>n.br===b.id),k=kids.length,span=sec*0.7;
+  kids.forEach((n,i)=>{
+   const deg=k===1?mid:mid-span/2+span*i/(k-1),r=(i%2?R2:R1),[nx,ny]=pt(r,deg);
+   const w=Math.max(84,n.n.length*16+24),l=vgLevel(n),seen=!!S.vgs[n.id];
+   lines+=`<line x1="${hx.toFixed(1)}" y1="${hy.toFixed(1)}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="${b.c}" stroke-width="1.6" opacity=".45"/>`;
+   g+=`<g class="vgn" data-vg="${n.id}" tabindex="0" role="button" aria-label="${n.n}"><rect x="${(nx-w/2).toFixed(1)}" y="${(ny-18).toFixed(1)}" width="${w}" height="36" rx="18" fill="${FILL[l[1]]}" stroke="${b.c}" stroke-width="${seen?2.4:1.4}" ${seen?"":'stroke-dasharray="5 4"'}/><text x="${nx.toFixed(1)}" y="${(ny+6).toFixed(1)}" text-anchor="middle" font-size="16" font-weight="600" fill="var(--ink)">${n.n}</text></g>`;
+  });
+  const hw=b.n.length*18+28;
+  g+=`<g><rect x="${(hx-hw/2).toFixed(1)}" y="${(hy-21).toFixed(1)}" width="${hw}" height="42" rx="10" fill="${b.c}"/><text x="${hx.toFixed(1)}" y="${(hy+7).toFixed(1)}" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">${b.n}</text></g>`;
+ });
+ g+=`<g><circle cx="${cx}" cy="${cy}" r="70" fill="var(--ink)"/><text x="${cx}" y="${cy-8}" text-anchor="middle" font-size="22" font-weight="700" fill="var(--card)">문장</text><text x="${cx}" y="${cy+20}" text-anchor="middle" font-size="16" fill="var(--card)">S + V</text></g>`;
+ return `<div class="vgmap"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="문법 전체 지도">${lines}${g}</svg></div>`;
+}
+function vgListHTML(){
+ const nx=vgNext(),seenN=VG_NODES.filter(n=>S.vgs[n.id]).length;
+ return `<div class="card"><div class="row" style="justify-content:space-between"><h2>비주얼 그래머</h2><span class="note mono">${seenN}/${VG_NODES.length} 개념 봄</span></div>
+  <p class="note" style="margin:0">문법 전체를 한 장 지도로 봅니다. 가운데 '문장 = 주어 + 동사'에서 7개 가지로 뻗어 나갑니다. 개념을 누르면 그림 · 규칙 · 예문 분해 · 문제로 이어집니다. 칸 색 = 내 실력 (빨강 약점 · 노랑 보완 · 초록 양호), 점선 = 아직 안 본 개념.</p>
+  <div class="row"><button class="btn" data-vg="${nx.id}">${seenN?"이어서":"처음부터"}: ${esc(nx.n)}</button></div>
+  ${vgMapSVG()}<p class="note" style="margin:0">휴대폰에서는 지도를 옆으로 밀어서 보세요.</p></div>
+  <div class="card"><h2>가지별 개념</h2><div class="vgbr">${VG_BR.map(b=>`<div class="vgbrow"><span class="vgbh" style="background:${b.c}">${esc(b.n)}</span><div class="vgchips">${VG_NODES.filter(n=>n.br===b.id).map(n=>{const l=vgLevel(n);return `<button class="vgchip ${l[1]}${S.vgs[n.id]?" seen":""}" data-vg="${n.id}" style="border-color:${b.c}">${esc(n.n)}</button>`}).join("")}</div></div>`).join("")}</div></div>`;
+}
+function vgNodeHTML(id){
+ const n=VGID[id],b=VGBR[n.br],u=UID[n.u],st=unitStat(n.u),prev=VG_NODES[n.ix-1],next=VG_NODES[n.ix+1];
+ return `<div class="row"><button class="btn small ghost" id="vgBack">← 지도</button></div>
+ <div class="card vgcard" style="border-top:5px solid ${b.c}"><div class="row" style="justify-content:space-between"><span class="lbl" style="color:${b.c}">${esc(b.n)} · ${n.ix+1}/${VG_NODES.length}</span>${chip(st.m)}</div>
+  <h2 class="vgt">${esc(n.n)}</h2>
+  <div class="vgv">${n.vis}</div>
+  <div class="lbl">핵심 규칙</div><ol class="vgrules">${n.rules.map(r=>`<li>${esc(r)}</li>`).join("")}</ol>
+  <div class="explain"><b>토익에서는</b> ${n.toeic.map(esc).join(" · ")}</div>
+  <div class="lbl">예문 분해 (덩어리 = 자리, 작은 글씨 = 품사)</div>${sentenceHTML(n.ex.k)}<p class="note" style="margin:0">${esc(n.ex.ko)}</p>
+  <div class="row"><button class="btn" data-practice="${n.u}">이 개념 문제 풀기</button><button class="btn ghost" data-unit="${n.u}">자세한 노트: ${esc(u?u.n:"")}</button></div></div>
+ <div class="row vgnav">${prev?`<button class="btn ghost" data-vg="${prev.id}">← ${esc(prev.n)}</button>`:"<span></span>"}${next?`<button class="btn" data-vg="${next.id}">다음: ${esc(next.n)} →</button>`:""}</div>`;
+}
+
+document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.closest&&e.target.closest("g[data-vg]")){e.preventDefault();e.target.closest("g[data-vg]").dispatchEvent(new MouseEvent("click",{bubbles:true}))}});
 /* ===================== 단어장 (기출 보카식 30일 + 내 단어장) ===================== */
 const VW=[],VBYID={},VBROKEN=[];
 function vAdd(x,day,id,src){

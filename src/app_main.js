@@ -32,7 +32,7 @@ GQ.forEach(q=>addQ(Object.assign({},q),"g","주동목보수"));
 function normalize(r){
  const b=blankState();if(!r||typeof r!=="object")return b;
  const o=Object.assign(b,r);
- ["qs","days","wd","vq"].forEach(k=>{if(!o[k]||typeof o[k]!=="object"||Array.isArray(o[k]))o[k]={}});
+ ["qs","days","wd","vq","vgs"].forEach(k=>{if(!o[k]||typeof o[k]!=="object"||Array.isArray(o[k]))o[k]={}});
  ["log","unk","adapt","mocks","scores","vlog","myw","drl"].forEach(k=>{if(!Array.isArray(o[k]))o[k]=[]});
  o.settings=Object.assign(blankState().settings,o.settings||{});
  if(!o.gs||!Array.isArray(o.gs.vb)||!Array.isArray(o.gs.ps))o.gs={vb:[0,0],ps:[0,0]};
@@ -129,6 +129,7 @@ function mergeStates(a,b){
  Object.entries(O.vq).forEach(([id,v])=>{const w=m.vq[id];if(!w||(v.n||0)>(w.n||0))m.vq[id]=v});
  m.vlog=uni(O.vlog,m.vlog,e=>e.t+"|"+e.id+"|"+e.k).sort((x,y)=>x.t-y.t).slice(-800);
  m.myw=uni(O.myw,m.myw,e=>e.id);
+ Object.entries(O.vgs).forEach(([k,v])=>{if(!m.vgs[k])m.vgs[k]=v});
  m.drl=uni(O.drl,m.drl,e=>e.t+"|"+e.si+"|"+e.ci).sort((x,y)=>x.t-y.t).slice(-400);
  if((O.gs.vb[1]+O.gs.ps[1])>(m.gs.vb[1]+m.gs.ps[1]))m.gs=O.gs;
  m.updatedAt=Math.max(a.updatedAt||0,b.updatedAt||0);
@@ -365,6 +366,7 @@ function renderHome(){
  <div class="card"><div class="row" style="justify-content:space-between"><h2>프로그램이 바꾼 것</h2><button class="btn small ghost" data-go="stats">분석 보기</button></div>
   ${recent.length?`<ul class="alog">${recent.map(a=>`<li><span class="mono note">${a.d.slice(5).replace("-","/")}</span> ${esc(a.m)}</li>`).join("")}</ul>`:`<p class="empty">세션을 풀면 기록을 분석해서 다음 세션 구성을 스스로 바꿉니다. 바뀐 내용이 여기에 쌓여요.</p>`}
  </div>
+ <div class="card"><div class="row" style="justify-content:space-between"><h2>비주얼 그래머</h2><span class="note mono">${VG_NODES.filter(n=>S.vgs[n.id]).length}/${VG_NODES.length} 개념</span></div><p class="note" style="margin:0">문법 전체 지도에서 다음 개념: <b>${esc(vgNext().n)}</b></p><div class="row"><button class="btn" data-vg="${vgNext().id}">다음 개념 보기</button><button class="btn ghost" data-go="notes">전체 지도</button></div></div>
  <div class="card"><div class="row" style="justify-content:space-between"><h2>주·동·목·보·수</h2><span class="note mono">드릴 ${drillAcc(30)||"-"}% · 동사 찾기 ${S.gs.vb[1]?Math.round(S.gs.vb[0]/S.gs.vb[1]*100)+"%":"-"}</span></div>${mnemoHTML()}
   <div class="row"><button class="btn" id="goDrill">1분 드릴</button><button class="btn ghost" id="goGuided">단계별 풀이 10문제</button></div></div>
  <div class="card"><div class="row" style="justify-content:space-between"><h2>단어</h2><button class="btn small" data-go="voca">단어장 열기</button></div><p class="note" style="margin:0">DAY ${vCurrentDay()} 진행 중 · 외운 단어 ${VW.filter(o=>o.day>0&&vMastered(o.id)).length}/${VW.filter(o=>o.day>0).length} · 오늘 복습 ${vDue().length}개</p></div>
@@ -381,6 +383,7 @@ $("#v-home").addEventListener("change",e=>{
 });
 document.addEventListener("click",e=>{
  const g=e.target.closest("[data-go]");if(g){show(g.dataset.go);return}
+ const vgn=e.target.closest("[data-vg]");if(vgn){NOTE="vg:"+vgn.dataset.vg;if($("#v-notes").hidden)show("notes");else{renderNotes();window.scrollTo(0,0)}return}
  const un=e.target.closest("[data-unit]");if(un&&!e.target.closest("#v-run")){NOTE=un.dataset.unit;show("notes");return}
  const pr=e.target.closest("[data-practice]");if(pr){startRun({unit:pr.dataset.practice});return}
 });
@@ -511,13 +514,14 @@ function noteHTML(id,brief){
 }
 function renderNotes(){
  const A=$("#v-notes");
+ if(NOTE&&NOTE.startsWith("vg:")&&VGID[NOTE.slice(3)]){const id=NOTE.slice(3);if(!S.vgs[id]){S.vgs[id]=TODAY;save()}A.innerHTML=vgNodeHTML(id);return}
  if(NOTE&&UID[NOTE]){A.innerHTML=`<div class="row"><button class="btn small ghost" id="nBack">← 단원 목록</button></div>`+noteHTML(NOTE,false);return}
  const fixes=UNITS.reduce((a,u)=>a+u.fix.length,0);
- A.innerHTML=`<div class="card"><h2>공부의 메인: 문장 구조 S · V · C · O · M</h2><p class="note" style="margin:0">노트 순서 그대로 단원을 만들었습니다. 원래 노트와 다른 부분 ${fixes}곳은 각 단원의 '노트 수정 사항'에 표시했습니다.</p>
+ A.innerHTML=vgListHTML()+`<div class="card"><h2>공부의 메인: 문장 구조 S · V · C · O · M</h2><p class="note" style="margin:0">노트 순서 그대로 단원을 만들었습니다. 원래 노트와 다른 부분 ${fixes}곳은 각 단원의 '노트 수정 사항'에 표시했습니다.</p>
   ${mnemoHTML()}<div class="row"><button class="btn small" id="nDrill">1분 드릴</button><button class="btn small ghost" id="nGuided">단계별 풀이 10문제</button></div></div>`+posRulesAllHTML()+
- GROUPS.map((g,gi)=>`<div class="card"><div class="row" style="justify-content:space-between"><h2>${esc(g[0])}</h2><span class="note">${esc(g[1])}</span></div><div class="ulist">${UNITS.filter(u=>u.g===gi).map(u=>{const s=unitStat(u.id);return `<button class="urow" data-unit="${u.id}"><span><span class="mono note">${u.ix}</span> ${esc(u.n)}${u.fix.length?' <span class="fixtag">수정 '+u.fix.length+'</span>':""}</span>${chip(s.m)}<span class="note mono">${s.seen}/${s.total}</span></button>`}).join("")}</div></div>`).join("");
+ `<h2 class="sech">단원별 노트 (RC 기본서 순서)</h2>`+GROUPS.map((g,gi)=>`<div class="card"><div class="row" style="justify-content:space-between"><h2>${esc(g[0])}</h2><span class="note">${esc(g[1])}</span></div><div class="ulist">${UNITS.filter(u=>u.g===gi).map(u=>{const s=unitStat(u.id);return `<button class="urow" data-unit="${u.id}"><span><span class="mono note">${u.ix}</span> ${esc(u.n)}${u.fix.length?' <span class="fixtag">수정 '+u.fix.length+'</span>':""}</span>${chip(s.m)}<span class="note mono">${s.seen}/${s.total}</span></button>`}).join("")}</div></div>`).join("");
 }
-$("#v-notes").addEventListener("click",e=>{if(e.target.id==="nBack"){NOTE=null;renderNotes();window.scrollTo(0,0)}if(e.target.id==="nDrill")startRun({drillOnly:true});if(e.target.id==="nGuided")startRun({guided:true})});
+$("#v-notes").addEventListener("click",e=>{if(e.target.id==="nBack"||e.target.id==="vgBack"){NOTE=null;renderNotes();window.scrollTo(0,0)}if(e.target.id==="nDrill")startRun({drillOnly:true});if(e.target.id==="nGuided")startRun({guided:true})});
 
 /* ===================== 분석 ===================== */
 function renderStats(){
