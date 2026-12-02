@@ -21,7 +21,7 @@ function vgMapSVG(){
   const hw=b.n.length*18+28;
   g+=`<g><rect x="${(hx-hw/2).toFixed(1)}" y="${(hy-21).toFixed(1)}" width="${hw}" height="42" rx="10" fill="${b.c}"/><text x="${hx.toFixed(1)}" y="${(hy+7).toFixed(1)}" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">${b.n}</text></g>`;
  });
- g+=`<g><circle cx="${cx}" cy="${cy}" r="70" fill="var(--ink)"/><text x="${cx}" y="${cy-8}" text-anchor="middle" font-size="22" font-weight="700" fill="var(--card)">문장</text><text x="${cx}" y="${cy+20}" text-anchor="middle" font-size="16" fill="var(--card)">S + V</text></g>`;
+ g+=`<g><circle cx="${cx}" cy="${cy}" r="70" fill="var(--omr)"/><text x="${cx}" y="${cy-8}" text-anchor="middle" font-size="22" font-weight="700" fill="#fff">문장</text><text x="${cx}" y="${cy+20}" text-anchor="middle" font-size="16" fill="#fff">S + V</text></g>`;
  return `<div class="vgmap"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="문법 전체 지도">${lines}${g}</svg></div>`;
 }
 function vgListHTML(){

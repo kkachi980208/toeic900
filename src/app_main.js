@@ -33,7 +33,7 @@ function normalize(r){
  const b=blankState();if(!r||typeof r!=="object")return b;
  const o=Object.assign(b,r);
  ["qs","days","wd","vq","vgs"].forEach(k=>{if(!o[k]||typeof o[k]!=="object"||Array.isArray(o[k]))o[k]={}});
- ["log","unk","adapt","mocks","scores","vlog","myw","drl"].forEach(k=>{if(!Array.isArray(o[k]))o[k]=[]});
+ ["log","unk","adapt","mocks","scores","vlog","myw","drl","myq"].forEach(k=>{if(!Array.isArray(o[k]))o[k]=[]});
  o.settings=Object.assign(blankState().settings,o.settings||{});
  if(!o.gs||!Array.isArray(o.gs.vb)||!Array.isArray(o.gs.ps))o.gs={vb:[0,0],ps:[0,0]};
  if(![10,15,20].includes(+o.settings.size))o.settings.size=15;
@@ -53,6 +53,7 @@ function migrateV1(){
 }
 function selfCheck(){
  const issues=[];let fixed=0;
+ if(typeof myqRebuild==="function")myqRebuild(issues);
  if(typeof vMyRebuild==="function"){vMyRebuild();VBROKEN.forEach(id=>issues.push("단어 "+id+" 제외: 형식 오류"));Object.keys(S.vq).forEach(id=>{if(!VBYID[id]){delete S.vq[id];fixed++}});if(S.vlog.length>800)S.vlog=S.vlog.slice(-800)}
  BROKEN.forEach(b=>issues.push("문제 "+b.id+" ("+b.src+") 제외: "+b.why));
  Object.keys(S.qs).forEach(id=>{const v=S.qs[id];
@@ -130,6 +131,7 @@ function mergeStates(a,b){
  m.vlog=uni(O.vlog,m.vlog,e=>e.t+"|"+e.id+"|"+e.k).sort((x,y)=>x.t-y.t).slice(-800);
  m.myw=uni(O.myw,m.myw,e=>e.id);
  Object.entries(O.vgs).forEach(([k,v])=>{if(!m.vgs[k])m.vgs[k]=v});
+ {const Q=new Map();O.myq.concat(m.myq).forEach(e=>{if(!e||!e.id)return;const w=Q.get(e.id);if(!w||e.del||(!w.del&&(e.t||0)>=(w.t||0)))Q.set(e.id,e)});m.myq=[...Q.values()]}
  m.drl=uni(O.drl,m.drl,e=>e.t+"|"+e.si+"|"+e.ci).sort((x,y)=>x.t-y.t).slice(-400);
  if((O.gs.vb[1]+O.gs.ps[1])>(m.gs.vb[1]+m.gs.ps[1]))m.gs=O.gs;
  m.updatedAt=Math.max(a.updatedAt||0,b.updatedAt||0);
@@ -256,6 +258,9 @@ function buildSession(opt){
  else if(opt.guided){
   due.filter(q=>q.p).slice(0,3).forEach(q=>take(q,"복습"));
   rankPool(BANK.filter(q=>q.p&&!used.has(q.id))).slice(0,10-items.length).forEach(q=>take(q,"단계별"));
+ }else if(opt.mine){
+  const mine=BANK.filter(q=>q.src==="내 교재");due.filter(q=>q.src==="내 교재").slice(0,5).forEach(q=>take(q,"복습"));
+  rankPool(mine.filter(q=>!used.has(q.id))).slice(0,10-items.length).forEach(q=>take(q,"내 교재"));
  }else if(opt.unit){
   due.filter(q=>q.u===opt.unit).slice(0,4).forEach(q=>take(q,"복습"));
   rankPool(BANK.filter(q=>q.u===opt.unit&&!used.has(q.id))).slice(0,10-items.length).forEach(q=>take(q,"단원"));
@@ -275,13 +280,13 @@ function buildSession(opt){
   const pxs=[];rankPool(RCB).forEach(q=>{if(pxs.length<psgN&&!pxs.includes(q.px))pxs.push(q.px)});
   pxs.forEach(px=>RCB.filter(q=>q.px===px).slice(0,2).forEach(q=>take(q,"독해")));
  }
- const wds=(opt.guided||opt.drillOnly||opt.unit)?[]:vDue().slice(0,p.words).map(o=>o.id);let wp=S.wpos||0;
+ const wds=(opt.guided||opt.drillOnly||opt.unit||opt.mine)?[]:vDue().slice(0,p.words).map(o=>o.id);let wp=S.wpos||0;
  const cd=vCurrentDay();vDayWords(cd).filter(o=>!S.vq[o.id]).forEach(o=>{if(wds.length<p.words&&!wds.includes(o.id))wds.push(o.id)});
  VW.filter(o=>o.day>0&&!S.vq[o.id]).forEach(o=>{if(wds.length<p.words&&!wds.includes(o.id))wds.push(o.id)});
- const kind=opt.drillOnly?"drill":opt.guided?"guided":opt.unit?"unit":"daily";
+ const kind=opt.mine?"mine":opt.drillOnly?"drill":opt.guided?"guided":opt.unit?"unit":"daily";
  const first=(opt.unit||(kind==="daily"&&p.lessonFirst))?"lesson":"q";
- const dr=(kind==="unit")?[]:makeDrill(opt.drillOnly?10:(drillAcc(30)>=95?3:5));
- return {d:TODAY,kind,unit:opt.unit||(opt.guided||opt.drillOnly?"u0":p.focus),why:opt.unit?"직접 고른 단원":p.why,items,i:0,stage:dr.length?"drill":first,after:first,dr,dri:0,dra:{},vb:{},ps:{},q0:{},ans:{},sl:{},err:{},ms:{},retried:{},words:(opt.unit||opt.guided||opt.drillOnly)?[]:wds,wi:0,wk:0,flip:false,t0:Date.now(),speed:p.speed,slot:opt.guided?true:p.slot,wpos:wp};
+ const dr=(kind==="unit"||kind==="mine")?[]:makeDrill(opt.drillOnly?10:(drillAcc(30)>=95?3:5));
+ return {d:TODAY,kind,unit:opt.unit||(opt.mine&&items[0]?BYID[items[0].id].u:opt.guided||opt.drillOnly?"u0":p.focus),why:opt.unit?"직접 고른 단원":opt.mine?"내 교재 문제":p.why,items,i:0,stage:dr.length?"drill":first,after:first,dr,dri:0,dra:{},vb:{},ps:{},q0:{},ans:{},sl:{},err:{},ms:{},retried:{},words:(opt.unit||opt.guided||opt.drillOnly||opt.mine)?[]:wds,wi:0,wk:0,flip:false,t0:Date.now(),speed:p.speed,slot:opt.guided?true:p.slot,wpos:wp};
 }
 
 /* ===================== 주·동·목·보·수 ===================== */
@@ -361,16 +366,16 @@ function renderHome(){
   <div class="big">${esc(u.n)}</div>
   <div class="row">${chip(st.m)}<span class="note">${esc(p.why)}</span></div>
   <p class="note" style="margin:0">복습 → 집중 단원(Part 5) → 섞어 풀기 → ${S.settings.lc?"듣기 → ":""}독해(Part 7) ${S.settings.size>=15?2:1}지문 → 단어 ${p.words}개${p.lessonFirst?" · 노트 먼저":""}${p.slot?" · 자리 판별 단계 포함":""}${p.speed?" · 속도 목표 "+p.speed+"초":""}</p>
-  <div class="row"><button class="btn" id="goRun">${cur?"이어하기 ("+(Math.min(cur.i+1,cur.items.length))+"/"+cur.items.length+")":"세션 시작"}</button>${cur?'<button class="btn ghost" id="newRun">새로 시작</button>':""}${td.ss?`<span class="note">오늘 ${td.ss}세션 완료</span>`:""}</div>
+  <div class="row"><button class="btn" id="goRun">${cur?"이어하기 ("+(Math.min(cur.i+1,cur.items.length))+"/"+cur.items.length+")":"세션 시작"}</button>${cur?'<button class="btn ghost" id="newRun">새로 시작</button>':'<button class="btn ghost" id="goGuided">단계별 풀이 10문제</button>'}${td.ss?`<span class="note">오늘 ${td.ss}세션 완료</span>`:""}</div>
  </div>
- <div class="card"><div class="row" style="justify-content:space-between"><h2>프로그램이 바꾼 것</h2><button class="btn small ghost" data-go="stats">분석 보기</button></div>
-  ${recent.length?`<ul class="alog">${recent.map(a=>`<li><span class="mono note">${a.d.slice(5).replace("-","/")}</span> ${esc(a.m)}</li>`).join("")}</ul>`:`<p class="empty">세션을 풀면 기록을 분석해서 다음 세션 구성을 스스로 바꿉니다. 바뀐 내용이 여기에 쌓여요.</p>`}
+ <div class="htiles">
+  <button class="htile" data-vg="${vgNext().id}"><span class="hti">지도</span><b>비주얼 그래머</b><span class="note">다음: ${esc(vgNext().n)} · ${VG_NODES.filter(n=>S.vgs[n.id]).length}/${VG_NODES.length}</span></button>
+  <button class="htile" id="goDrill"><span class="hti">1분</span><b>주·동·목·보·수 드릴</b><span class="note">최근 정답률 ${drillAcc(30)?drillAcc(30)+"%":"-"}</span></button>
+  <button class="htile" data-go="voca"><span class="hti">단어</span><b>단어 복습</b><span class="note">DAY ${vCurrentDay()} · 오늘 복습 ${vDue().length}개</span></button>
+  <button class="htile" id="goMine"><span class="hti">교재</span><b>내 교재 문제</b><span class="note">${myqList().length?myqList().length+"문제 등록됨":"교재 문제 입력하기"}</span></button>
  </div>
- <div class="card"><div class="row" style="justify-content:space-between"><h2>비주얼 그래머</h2><span class="note mono">${VG_NODES.filter(n=>S.vgs[n.id]).length}/${VG_NODES.length} 개념</span></div><p class="note" style="margin:0">문법 전체 지도에서 다음 개념: <b>${esc(vgNext().n)}</b></p><div class="row"><button class="btn" data-vg="${vgNext().id}">다음 개념 보기</button><button class="btn ghost" data-go="notes">전체 지도</button></div></div>
- <div class="card"><div class="row" style="justify-content:space-between"><h2>주·동·목·보·수</h2><span class="note mono">드릴 ${drillAcc(30)||"-"}% · 동사 찾기 ${S.gs.vb[1]?Math.round(S.gs.vb[0]/S.gs.vb[1]*100)+"%":"-"}</span></div>${mnemoHTML()}
-  <div class="row"><button class="btn" id="goDrill">1분 드릴</button><button class="btn ghost" id="goGuided">단계별 풀이 10문제</button></div></div>
- <div class="card"><div class="row" style="justify-content:space-between"><h2>단어</h2><button class="btn small" data-go="voca">단어장 열기</button></div><p class="note" style="margin:0">DAY ${vCurrentDay()} 진행 중 · 외운 단어 ${VW.filter(o=>o.day>0&&vMastered(o.id)).length}/${VW.filter(o=>o.day>0).length} · 오늘 복습 ${vDue().length}개</p></div>
- <div class="card"><h2>약점 TOP 3</h2>${weakList(3)}</div>`;
+ <div class="card"><div class="row" style="justify-content:space-between"><h2>약점 TOP 3</h2><button class="btn small ghost" data-go="stats">분석</button></div>${weakList(3)}
+  <details class="alogd"><summary>프로그램이 바꾼 것 ${recent.length?"("+recent.length+")":""}</summary>${recent.length?`<ul class="alog">${recent.map(a=>`<li><span class="mono note">${a.d.slice(5).replace("-","/")}</span> ${esc(a.m)}</li>`).join("")}</ul>`:`<p class="empty">세션을 풀면 기록을 분석해서 다음 세션 구성을 스스로 바꿉니다.</p>`}</details></div>`;
 }
 function weakList(k){
  const arr=UNITS.map(u=>({u,s:unitStat(u.id)})).filter(x=>x.s.m!=null).sort((a,b)=>a.s.m-b.s.m).slice(0,k);
@@ -391,6 +396,7 @@ $("#v-home").addEventListener("click",e=>{
  const id=e.target.closest("button")&&e.target.closest("button").id;
  if(id==="goDrill"){startRun({drillOnly:true});return}
  if(id==="goGuided"){startRun({guided:true});return}
+ if(id==="goMine"){if(myqList().length)startRun({mine:true});else{NOTE=null;show("notes");setTimeout(()=>{const c=$("#myqCard");if(c){c.scrollIntoView({block:"start"});$("#myqForm").hidden=false}},50)}return}
  if(id==="goRun"){if(S.cur&&S.cur.stage!=="done")show("run");else startRun()}
  if(id==="newRun"){if(e.target.dataset.sure!=="1"){e.target.dataset.sure="1";e.target.textContent="진행 중인 세션을 버리고 새로 시작";return}startRun()}
 });
@@ -404,7 +410,7 @@ function renderRun(){
  const c=S.cur,A=$("#v-run");clearInterval(qTick);
  if(!c){A.innerHTML=`<div class="card"><p class="empty">진행 중인 세션이 없습니다.</p><button class="btn" data-go="home">오늘로</button></div>`;return}
  const u=UID[c.unit];
- const top=`<div class="card runhd"><div class="row" style="justify-content:space-between"><span class="lbl">${{unit:"단원 연습 · "+(u?u.n:""),guided:"단계별 풀이",drill:"주·동·목·보·수 드릴",daily:"오늘의 세션 · "+(u?u.n:"")}[c.kind]||""}</span><button class="btn small ghost" data-go="home">나가기 (저장됨)</button></div>
+ const top=`<div class="card runhd"><div class="row" style="justify-content:space-between"><span class="lbl">${{unit:"단원 연습 · "+(u?u.n:""),guided:"단계별 풀이",mine:"내 교재 문제",drill:"주·동·목·보·수 드릴",daily:"오늘의 세션 · "+(u?u.n:"")}[c.kind]||""}</span><button class="btn small ghost" data-go="home">나가기 (저장됨)</button></div>
   <div class="sbar">${c.items.map((it,i)=>`<i class="${i<c.i?(c.ans[i]===BYID[it.id].a?"d":"x"):i===c.i&&c.stage==="q"?"c":""}"></i>`).join("")}</div></div>`;
  if(c.stage==="drill"){A.innerHTML=top+drillHTML(c);return}
  if(c.stage==="lesson"){A.innerHTML=top+noteHTML(c.unit,true)+`<div class="actbar"><div class="in"><button class="btn" id="rLessonDone">노트 확인 → 문제 시작</button></div></div>`;return}
@@ -517,7 +523,7 @@ function renderNotes(){
  if(NOTE&&NOTE.startsWith("vg:")&&VGID[NOTE.slice(3)]){const id=NOTE.slice(3);if(!S.vgs[id]){S.vgs[id]=TODAY;save()}A.innerHTML=vgNodeHTML(id);return}
  if(NOTE&&UID[NOTE]){A.innerHTML=`<div class="row"><button class="btn small ghost" id="nBack">← 단원 목록</button></div>`+noteHTML(NOTE,false);return}
  const fixes=UNITS.reduce((a,u)=>a+u.fix.length,0);
- A.innerHTML=vgListHTML()+`<div class="card"><h2>공부의 메인: 문장 구조 S · V · C · O · M</h2><p class="note" style="margin:0">노트 순서 그대로 단원을 만들었습니다. 원래 노트와 다른 부분 ${fixes}곳은 각 단원의 '노트 수정 사항'에 표시했습니다.</p>
+ A.innerHTML=vgListHTML()+myqHTML()+`<div class="card"><h2>공부의 메인: 문장 구조 S · V · C · O · M</h2><p class="note" style="margin:0">노트 순서 그대로 단원을 만들었습니다. 원래 노트와 다른 부분 ${fixes}곳은 각 단원의 '노트 수정 사항'에 표시했습니다.</p>
   ${mnemoHTML()}<div class="row"><button class="btn small" id="nDrill">1분 드릴</button><button class="btn small ghost" id="nGuided">단계별 풀이 10문제</button></div></div>`+posRulesAllHTML()+
  `<h2 class="sech">단원별 노트 (RC 기본서 순서)</h2>`+GROUPS.map((g,gi)=>`<div class="card"><div class="row" style="justify-content:space-between"><h2>${esc(g[0])}</h2><span class="note">${esc(g[1])}</span></div><div class="ulist">${UNITS.filter(u=>u.g===gi).map(u=>{const s=unitStat(u.id);return `<button class="urow" data-unit="${u.id}"><span><span class="mono note">${u.ix}</span> ${esc(u.n)}${u.fix.length?' <span class="fixtag">수정 '+u.fix.length+'</span>':""}</span>${chip(s.m)}<span class="note mono">${s.seen}/${s.total}</span></button>`}).join("")}</div></div>`).join("");
 }
